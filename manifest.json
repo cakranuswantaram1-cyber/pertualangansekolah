@@ -1,0 +1,39 @@
+{
+ "name": "MI Islamiyah Purwawinangun - Petualangan Anak Madrasah",
+ "short_name": "MI Islamiyah",
+ "description": "Game petualangan anak madrasah: belajar, bermain, berprestasi.",
+ "id": "./",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "lang": "id",
+ "background_color": "#0c141e",
+ "theme_color": "#0f6b45",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
