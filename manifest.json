@@ -1,7 +1,7 @@
 {
- "name": "MI Islamiyah Purwawinangun - Petualangan Anak Madrasah",
- "short_name": "MI Islamiyah",
- "description": "Game petualangan anak madrasah: belajar, bermain, berprestasi.",
+ "name": "MI Islamiyah Purwawinangun - Pertualangan Sekolah Madrasah",
+ "short_name": "Pertualangan Madrasah",
+ "description": "Game Pertualangan Sekolah Madrasah: belajar, bermain, berprestasi.",
  "id": "./",
  "start_url": "./index.html",
  "scope": "./",
