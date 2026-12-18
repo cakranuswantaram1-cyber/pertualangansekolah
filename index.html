@@ -247,19 +247,71 @@ function building(x,z,w,d,h,color,name,face){SEMUA.push({x,z,w,d,name,face});
   walls.push([x-w/2-.6,x+w/2+.6,z-d/2-.6,z+d/2+.6]);blocks.push([x,z,w,d]);
   if(name){const fz=z+face*(d/2+.08);box(3.2,4,.2,0x4a2f1b,x,2,fz);label(name,9,x,5.4,fz+face*.15,face<0?Math.PI:0)}
 }
+// ===== Gaya MI Islamiyah Purwawinangun sesuai foto: dinding hijau, atap genteng, tiang putih, halaman paving =====
+const HIJAU=0x7bd958,PUTIH=0xf4f4f0;
+function texGenteng(){const t=tex(128,128,g=>{g.fillStyle="#c4553a";g.fillRect(0,0,128,128);for(let r=0;r<8;r++){const y=r*16;g.fillStyle="#d96a4a";g.fillRect(0,y,128,3);g.fillStyle="#9c3f2a";g.fillRect(0,y+13,128,3);for(let c=0;c<8;c++){g.fillStyle="#b34a31";g.fillRect(c*16+(r%2?8:0),y+3,2,10)}}for(let i=0;i<45;i++){g.fillStyle="rgba(45,55,35,.25)";g.beginPath();g.arc((i*53)%128,(i*89)%128,2+(i%5),0,7);g.fill()}});t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+const matGenteng=new T.MeshLambertMaterial({map:texGenteng(),side:T.DoubleSide});
+// atap perisai (joglo sederhana): alas w x d, tinggi rh
+function atap(w,d,rh,x,y,z){
+  const a=w/2,b=d/2,m=Math.abs(a-b),px=a>=b,c=[[-a,0,-b],[a,0,-b],[a,0,b],[-a,0,b]];
+  const r1=px?[-m,rh,0]:[0,rh,-m],r2=px?[m,rh,0]:[0,rh,m];
+  const F=px?[[c[3],c[2],r2,r1],[c[1],c[0],r1,r2],[c[2],c[1],r2],[c[0],c[3],r1]]:[[c[2],c[1],r1,r2],[c[0],c[3],r2,r1],[c[1],c[0],r1],[c[3],c[2],r2]];
+  const pos=[],uv=[];
+  for(const f of F){const tris=f.length==4?[[0,1,2],[0,2,3]]:[[0,1,2]];
+    const A=f[0],B=f[1],C=f[2],e1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],e2=[C[0]-A[0],C[1]-A[1],C[2]-A[2]];
+    let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];const L=Math.hypot(...n)||1;n=n.map(v=>v/L);
+    let u=[n[2],0,-n[0]];const Lu=Math.hypot(...u);u=Lu<.01?[1,0,0]:u.map(v=>v/Lu);
+    const v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
+    for(const t of tris)for(const i of t){const p=f[i];pos.push(...p);uv.push((p[0]*u[0]+p[1]*u[1]+p[2]*u[2])/2.4,(p[0]*v[0]+p[1]*v[1]+p[2]*v[2])/2.4)}}
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const me=new T.Mesh(g,matGenteng);me.position.set(x,y,z);me.castShadow=true;sc.add(me);
+  for(const sz of[-1,1]){box(w,.3,.25,PUTIH,x,y+.12,z+sz*b);box(.25,.3,d,PUTIH,x+sz*a,y+.12,z)}
+}
+function gedungMI(x,z,w,d,h,name,face){SEMUA.push({x,z,w,d,name,face});
+  const lt=Math.max(1,Math.round(h/4));
+  const sisi=lb=>{const t=tex(256,128,g=>{g.fillStyle="#7bd958";g.fillRect(0,0,256,128);g.fillStyle="#6ac24a";g.fillRect(0,112,256,16);g.fillStyle="rgba(60,90,40,.16)";g.fillRect(0,96,256,16);
+    g.fillStyle="#ffffff";g.fillRect(60,24,136,80);g.fillStyle="#3f6b66";g.fillRect(66,50,124,48);g.fillStyle="#ffffff";g.fillRect(126,50,4,48);g.fillRect(66,72,124,3);
+    for(let i=0;i<5;i++){g.fillStyle="#ffffff";g.fillRect(66,30+i*4,124,2);g.fillStyle="#6b8a85";g.fillRect(66,32+i*4,124,2)}
+    g.fillStyle="#5fb842";for(let i=0;i<3;i++)g.fillRect(8+i*14,8,8,4)});
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(lb/7)),lt);return new T.MeshLambertMaterial({map:t})};
+  const sx=sisi(d),sz=sisi(w),at=mat(0x8a8a82);
+  box(w,h,d,[sx,sx,at,at,sz,sz],x,h/2,z);
+  atap(w+1.6,d+1.6,2.6,x,h,z);
+  walls.push([x-w/2-.6,x+w/2+.6,z-d/2-.6,z+d/2+.6]);blocks.push([x,z,w,d]);
+  if(name){const fz=z+face*(d/2+.08);box(3.2,4,.2,0x4a2f1b,x,2,fz);label(name,9,x,5.4,fz+face*.15,face<0?Math.PI:0)}
+}
+// gedung putih bertingkat (sayap utara): tiang putih, balkon berpagar jeruji abu-abu, jendela kaca hijau kebiruan
+function gedungPutih(x,z,w,d,h){SEMUA.push({x,z,w,d,name:null,face:1});
+  const lt=Math.max(1,Math.round(h/4)),PT=0xf3f3f0;
+  const sisi=lb=>{const t=tex(256,128,g=>{g.fillStyle="#f3f3f0";g.fillRect(0,0,256,128);g.fillStyle="#dcdcd7";g.fillRect(0,116,256,12);
+    g.fillStyle="#5c2a20";g.fillRect(22,26,56,102);g.fillStyle="#46201a";g.fillRect(28,34,20,40);g.fillRect(52,34,20,40);g.fillRect(28,82,20,38);g.fillRect(52,82,20,38);
+    g.fillStyle="#1f2f30";g.fillRect(118,22,116,82);g.fillStyle="#2f858c";g.fillRect(122,26,50,74);g.fillRect(176,26,54,34);g.fillRect(176,64,54,36)});
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(lb/7)),lt);return new T.MeshLambertMaterial({map:t})};
+  const sx=sisi(d),sw=sisi(w),at=mat(0xcfcfca);
+  box(w,h,d,[sx,sx,at,at,sw,sw],x,h/2,z);
+  for(const k of[-1,1]){box(w+.4,1,.3,PT,x,h+.5,z+k*(d/2+.05));box(.3,1,d+.4,PT,x+k*(w/2+.05),h+.5,z)}
+  walls.push([x-w/2-.6,x+w/2+.6,z-d/2-.6,z+d/2+.6]);blocks.push([x,z,w,d]);
+  const zc=z+d/2,zk=zc+1.3,xs=[-67,-62.5,-56,-50,-44,-38,-33.5,-26.5],x0=-68,x1=-25.5;
+  for(const cx of xs){box(.6,h,.6,PT,cx,h/2,zk);box(.8,.25,.8,0xd9d9d4,cx,.12,zk);walls.push([cx-.4,cx+.4,zk-.4,zk+.4])}
+  const rt=tex(128,64,g=>{g.fillStyle="#7d7872";g.fillRect(0,0,128,6);g.fillRect(0,58,128,6);for(let i=0;i<8;i++)g.fillRect(i*16+6,6,5,52)});
+  rt.wrapS=T.RepeatWrapping;rt.repeat.set((x1-x0)/2.8,1);
+  const mr=new T.MeshLambertMaterial({map:rt,transparent:true,alphaTest:.4,side:T.DoubleSide});
+  for(const y of[4,8]){box(x1-x0,.3,1.4,PT,(x0+x1)/2,y,zc+.7);const r=new T.Mesh(new T.PlaneGeometry(x1-x0,1.15),mr);r.position.set((x0+x1)/2,y+.725,zk+.25);sc.add(r)}
+  box(x1-x0,.3,1.6,PT,(x0+x1)/2,h+.1,zc+.8);
+}
 // Tahap 1: gedung sekolah berbentuk U, terbuka ke barat. Halaman tengah tanpa atap untuk upacara dan olahraga.
-building(-16,-51,10,50,5,0xd9b26a,null,1);
-building(-45.5,-70,49,12,12,0xd9b26a,null,1);
+gedungMI(-16,-51,10,50,5,null,1);
+gedungPutih(-45.5,-70,49,12,12);
 // sayap selatan dengan lorong tembus di bawah Kelas 6 A: jalan dari gerbang ke halaman tengah
-building(-53.25,-32,33.5,12,8,0xd9b26a,null,1);
-building(-26.25,-32,10.5,12,8,0xd9b26a,null,1);
-box(5.4,3.8,12,0xd9b26a,-34,6.1,-32);
-box(5,.04,12,0xb5b0a2,-34,.12,-32);
-box(49,.06,26,0xcfcabb,-45.5,.09,-51);
+gedungMI(-53.25,-32,33.5,12,8,null,1);
+gedungMI(-26.25,-32,10.5,12,8,null,1);
+box(5.4,3.8,12,HIJAU,-34,6.1,-32);atap(6.6,13.4,1.6,-34,8,-32);
+{const t=tex(64,64,g=>{g.fillStyle="#ecece8";g.fillRect(0,0,64,64);g.fillStyle="#3a3a3e";g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2.5,6);box(5,.04,12,new T.MeshLambertMaterial({map:t}),-34,.12,-32)}
+{const t=tex(128,128,g=>{g.fillStyle="#7d7e82";g.fillRect(0,0,128,128);for(let r=0;r<8;r++)for(let c=0;c<4;c++){const sh=146+((r*7+c*13)%5)*8;g.fillStyle=`rgb(${sh},${sh},${sh+5})`;g.fillRect(c*32+(r%2?16:0)+1,r*16+1,30,14)}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(49/4,26/4);box(49,.06,26,new T.MeshLambertMaterial({map:t}),-45.5,.09,-51)}
 // pagar sisi barat halaman tengah, dengan dua gerbang: pintu masuk (selatan) dan pintu keluar (utara)
 {const fx=-69.6,seg=[[-63.7,-59],[-55,-47],[-43,-38.3]],gerbang=[[-45,"PINTU MASUK"],[-57,"PINTU KELUAR"]];
- for(const[a,b]of seg){box(.2,.2,b-a,0x2f6b4f,fx,1.55,(a+b)/2);box(.2,.2,b-a,0x2f6b4f,fx,.6,(a+b)/2);for(let z=a+.2;z<=b-.1;z+=.8)box(.12,1.7,.12,0xffffff,fx,.85,z);walls.push([fx-.5,fx+.5,a<-63?-64:a,b>-39?-38:b])}
- for(const[g,t]of gerbang){for(const d of[-2.3,2.3]){box(.6,5,.6,0xe9e4d2,fx,2.5,g+d);box(.8,.3,.8,0x1f8a5b,fx,5.15,g+d)}
+ for(const[a,b]of seg){box(.35,.9,b-a,HIJAU,fx,.45,(a+b)/2);box(.08,.08,b-a,0xffffff,fx,2.05,(a+b)/2);box(.08,.08,b-a,0xffffff,fx,1.45,(a+b)/2);for(let z=a+.2;z<=b-.1;z+=.5)box(.04,1.15,.04,0xf2f2f2,fx,1.48,z);for(let z=a;z<=b+.1;z+=4)box(.45,2.2,.45,HIJAU,fx,1.1,z);walls.push([fx-.5,fx+.5,a<-63?-64:a,b>-39?-38:b])}
+ for(const[g,t]of gerbang){for(const d of[-2.3,2.3]){box(.6,5,.6,HIJAU,fx,2.5,g+d);box(.8,.3,.8,PUTIH,fx,5.15,g+d)}
   box(.35,.4,4.6,0x1f8a5b,fx,4.6,g);label(t,3.8,fx+.3,5.2,g,Math.PI/2);label(t,3.8,fx-.3,5.2,g,-Math.PI/2)}}
 for(const[w,d,x,z]of[[40,.2,-45,-62],[40,.2,-45,-40],[.2,22,-65,-51],[.2,22,-25,-51],[.2,22,-45,-51]])box(w,.02,d,0xffffff,x,.13,z);
 // papan nama dan pintu pada dinding luar (belum berfungsi, hanya tampilan)
@@ -273,8 +325,21 @@ pintuLuar(-21,-55,"W","Kelas 2 A dan 2 B",5.5);pintuLuar(-21,-61,"W","Kelas 4 A"
 pintuLuar(-60,-38,"N","Kelas 3 B");
 pintuLuar(-60,-64,"S","Kelas 6 B");
 // gerbang di mulut lorong sisi selatan (daun gerbang dibuka ke samping)
-for(const x of[-37.4,-30.6]){box(.9,4.6,.9,0xe9e4d2,x,2.3,-24.6);box(1.1,.35,1.1,0x1f8a5b,x,4.75,-24.6)}
+for(const x of[-37.4,-30.6]){box(.9,4.6,.9,HIJAU,x,2.3,-24.6);box(1.1,.35,1.1,PUTIH,x,4.75,-24.6)}
 for(const x of[-39,-29])box(2.2,2.6,.12,0x2f6b4f,x,1.5,-25.3);
+// teras (veranda) dengan tiang putih menghadap halaman, seperti di foto
+{const tiang=(x,z)=>{box(.6,3.9,.6,PUTIH,x,1.95,z);box(.8,.25,.8,0xd9d9d4,x,.12,z);walls.push([x-.4,x+.4,z-.4,z+.4])};
+ const balok=(a,b,fix,xs)=>xs?box(b-a,.35,.5,PUTIH,(a+b)/2,3.95,fix):box(.5,.35,b-a,PUTIH,fix,3.95,(a+b)/2);
+ for(const z of[-58,-51.75,-45.25,-39.7])tiang(-22.2,z);balok(-63.5,-38.7,-22.2,false);box(2.4,.05,26,0xd0ac5a,-22.4,.11,-51);
+ box(44,.05,2.2,0xdedcd6,-47,.11,-62.9);
+ for(const x of[-67,-56,-52,-47,-42,-38.5])tiang(x,-39.4);balok(-67.5,-38,-39.4,true);box(30,.05,2.2,0xd0ac5a,-53,.11,-39.1);
+ for(const x of[-29.5,-25])tiang(x,-39.4);balok(-30,-24.5,-39.4,true);
+ // pengeras suara di dinding lantai atas
+ const sp=cyl(.4,.12,.7,0xdcdcdc,-45,6.8,-38.6);sp.rotation.x=-Math.PI/2;
+ // pot tanaman di sepanjang pagar dan ember cat
+ const pot=(x,z,s=1)=>{cyl(.3*s,.22*s,.5*s,0x6b4a2f,x,.25*s,z);const c=new T.Mesh(new T.IcosahedronGeometry(.45*s,0),mat(0x2f8a3d));c.position.set(x,.85*s,z);sc.add(c)};
+ for(const z of[-62.2,-61,-52,-50.6,-41.2,-40,-62.6])pot(-68.8,z,1+((z*7|0)%3)*.12);
+ for(const[x,z,c]of[[-23,-61.5,0xffffff],[-24,-44,0xf4d03f],[-61,-37.2,0xffffff]]){cyl(.4,.34,.7,c,x,.35,z)}}
 function papanSekolah(w,x,y,z,ry){
   const m=new T.Mesh(new T.PlaneGeometry(w,w/4),new T.MeshBasicMaterial({map:tex(1024,256,g=>{g.fillStyle="#0f6b45";g.fillRect(0,0,1024,256);g.strokeStyle="#ffd36b";g.lineWidth=14;g.strokeRect(16,16,992,224);g.textAlign="center";g.fillStyle="#fff";g.font="bold 54px sans-serif";g.fillText("MADRASAH IBTIDAIYAH",512,92,940);g.fillStyle="#ffe08a";g.font="bold 82px sans-serif";g.fillText("MI ISLAMIYAH PURWAWINANGUN",512,194,950)})}));
   m.position.set(x,y,z);m.rotation.y=ry;sc.add(m);
@@ -421,7 +486,32 @@ guruRuang("lab","Pak Dedi",LB,-7,0x2d6cdf,0x222833,0,true,["Selamat datang di La
 }
 ext("ruangguru",-31.5,-32,"W","Ruang Guru");
 ext("kantor",-30,-64,"S","Ruang Kepala Sekolah",6);
-ext("lorong",-45,-64,"S","Tangga ke Lantai 2 dan 3",6);
+// tangga luar putih ke lantai 2 (seperti di foto): anak tangga abu gelap, pagar besi putih. Naik/turun pakai animasi.
+{const q=R.lorong,X0=-43.8,NS=12,RUN=.7,RISE=4/NS,Z=-61.3;
+ for(let i=0;i<NS;i++){const h=(i+1)*RISE,cx=X0+i*RUN+RUN/2;box(RUN,h-.07,1.5,0xe9e9e5,cx,(h-.07)/2,Z);box(RUN+.05,.08,1.6,0x4b4b50,cx,h-.03,Z)}
+ const XE=X0+NS*RUN;box(2.6,.3,3.8,0xf3f3f0,XE+1.1,3.85,-62.3);
+ const ang=Math.atan2(4,NS*RUN),L=Math.hypot(NS*RUN,4),rail=(y0)=>{const m=box(L,.07,.07,0xffffff,(X0+XE)/2,y0+2,Z+.78);m.rotation.z=ang};
+ rail(.95);rail(.45);
+ for(let i=0;i<=NS;i+=2){const x=X0+i*RUN,h=Math.min(i,NS)*RISE;box(.07,1.0,.07,0xffffff,x,h+.5,Z+.78)}
+ box(2.6,.07,.07,0xffffff,XE+1.1,4.95,Z+.78);box(.07,1.0,.07,0xffffff,XE+2.3,4.5,Z+.78);
+ walls.push([X0+.1,XE+2.4,-62.3,-60.4]);
+ label("Tangga ke Lantai 2 dan 3",5.5,-44,2.6,-60.2);
+ const pintu=q.d/2;
+ door("kota",-44.9,Z,"lorong",q.cx,pintu-2.5,0,"Naik tangga ke Lantai 2");doors[doors.length-1].anim=()=>naikTangga();
+ door("lorong",q.cx,pintu-1.2,"kota",-44.9,Z,0,"Turun tangga");doors[doors.length-1].anim=()=>turunTangga();
+ box(2.6,4,.2,0x6b4226,q.cx,2,pintu-.25);
+}
+async function gerakTangga(naik){
+  const x0=-44.6,x1=-34.6,z=-61.3,a=naik?x0:x1,b=naik?x1:x0,p=me.position,D=10;
+  ket(naik?"Naik tangga ke lantai 2":"Turun tangga");
+  p.x=a;p.z=z;me.rotation.y=naik?Math.PI/2:-Math.PI/2;P0={...NOL};
+  await tween(D/2.4,k=>{p.x=a+(b-a)*k;p.z=z;const u=Math.min(1,Math.max(0,(p.x+43.8)/8.4)),w=Math.sin(k*D*3.4)*.8;
+    Object.assign(P0,{y:u*4+Math.abs(w)*.09,ll:w,lr:-w,al:-w*.7,ar:w*.7});kamera([p.x-3,5.5+u*4,z+11],[p.x+1,u*4+1.6,z])});
+  if(naik)await tunggu(.35);
+}
+function naikTangga(){adegan(()=>gerakTangga(true),()=>{go("lorong",R.lorong.cx,R.lorong.d/2-2.5,0);close()})}
+function turunTangga(){go("kota",-34.6,-61.3,0);adegan(()=>gerakTangga(false),()=>close())}
+
 c=makeRoom("perpus","Perpustakaan",4,24,20,"#b08d6a",0xd8cde8);link("perpus",40,30.5,-1);
 for(const z of[-6,0]){shelf(c-6,z,8);shelf(c+6,z,8)}table(c-5,5,5,2);
 wallet.position.set(c+9,.3,-3);wallet.room="perpus";
@@ -1928,7 +2018,7 @@ function ajak(n){
 function baca(){say("Pustakawan","Selamat datang di Perpustakaan. Mau membaca?",[["Baca buku cerita (15 menit)",()=>{S.baca++;adegan(bacaBuku,()=>seru("Pustakawan",15,8,"Kamu membaca sampai selesai. Wawasanmu bertambah!"+(IKUT.length?"\nTeman-temanmu ikut membaca di sebelahmu.":"")))}],["Tidak jadi",close]])}
 function act(){
   if(busy||!near)return;
-  if(near.to){if(S.rutin<5&&room=="rumah")return say("Ibu","Pamit dan salim dulu sebelum berangkat, Nak.");return go(near.to,near.tx,near.tz,near.tyaw)}
+  if(near.to){if(S.rutin<5&&room=="rumah")return say("Ibu","Pamit dan salim dulu sebelum berangkat, Nak.");if(near.anim)return near.anim();return go(near.to,near.tx,near.tz,near.tyaw)}
   if(near=="ride"){if(ride)turun();else ride=dekat;return}
   if(S.rutin==4&&near==npc.ibu)return pamit();if(near==target()){const b=blok();if(!b)return nasihati(pulang);if(!b)return say("Ibu","Sudah pulang? Istirahat dulu, besok sekolah lagi.",[["Tidur",()=>adegan(tidurMalam,()=>{close();tidur()})]]);return b.k=="up"||S.jemput?ajar():jemput()}
   if(near.jual)return belanja(near);
@@ -2060,6 +2150,32 @@ function jalanKe(o,dt,area,v){
   const q=Math.min(d,v*dt);o.x+=dx/d*q;o.z+=dz/d*q;o.ry=Math.atan2(dx,dz);return true;
 }
 let wkt=0;const HALAMAN=[-68,-23,-62,-39];
+// ===== istirahat: murid menyebar ke berbagai tempat, tidak menumpuk di lapangan =====
+const GRrehat={H:[HALAMAN],W:[[-75.5,-71.4,-68,-57],[-75.5,-71.4,-45,-34],[-76.2,-71.4,-54,-47]],S:[[-50,-22,-20,-12],[-66,-44,-16,-11]],T:[[-23.6,-21.6,-62,-40],[-66,-28,-63.2,-61.8],[-66,-39,-40.6,-38.4]]};
+// H lapangan, W kantin sekolah di luar pagar, S depan sekolah, T teras kelas, X masuk ke kantin atau perpustakaan (tidak terlihat)
+function tujuanRehat(o){
+  const ep=Math.floor((wkt+o.f*5)/45),h=(((o.k*28+(o.i||0))*9301+ep*49297+233)%233280)/233280,h2=(h*977)%1;
+  const j=h<.2?"H":h<.44?"W":h<.64?"S":h<.76?"T":"X";
+  return [j,j=="X"?0:Math.floor(h2*GRrehat[j].length),ep];
+}
+function rehatSebar(o,dt){
+  const[j,s,ep]=tujuanRehat(o),dk=j+s+"_"+ep;
+  if(o.dk!==dk){o.dk=dk;o.tuju=null}
+  if((o.diam-=dt)>0)return false;
+  const loc=(Math.abs(o.x+34)<2.4&&o.z>-38.9&&o.z<-25.6)?"P":o.x<-70.2?"W":o.z>-26?"S":"H";
+  let tx,tz,akhir=false;
+  const area=()=>{if(!o.tuju){const a=GRrehat[j][s];o.tuju=[antara(a[0],a[1]),antara(a[2],a[3])]}akhir=true;tx=o.tuju[0];tz=o.tuju[1]};
+  if(loc=="P"){if(j=="S"){tx=-34;tz=-23.6}else{tx=-34;tz=-39.4}}
+  else if(loc=="S"){if(j=="S")area();else{tx=-34;tz=-26}}
+  else if(loc=="W"){if(j=="W")area();else if(Math.abs(o.z+45)>1.5){tx=-71.2;tz=-45}else{tx=-66;tz=-45}}
+  else if(j=="W"){if(o.x>-65.9||Math.abs(o.z+45)>1.5){tx=-66;tz=-45}else{tx=-71.2;tz=-45}}
+  else if(j=="S"){if(Math.abs(o.x+34)>1.2&&o.z<-38.9){tx=-34;tz=-39.4}else{tx=-34;tz=-37.5}}
+  else if(j=="X"){tx=-34;tz=-39.2}
+  else area();
+  const dx=tx-o.x,dz=tz-o.z,d=Math.hypot(dx,dz);
+  if(d<.02){if(j=="X"&&loc=="H")o.sbm=true;if(akhir){o.tuju=null;o.diam=antara(.5,4)}return false}
+  const q=Math.min(d,o.v*1.3*dt);o.x+=dx/d*q;o.z+=dz/d*q;o.ry=Math.atan2(dx,dz);return true;
+}
 function hidupRamai(dt){
   wkt+=dt;
   const sekolah=S.menit>=390&&S.menit<780&&!barisan.visible,belajar=sekolah&&!!blok()&&!rehat();
@@ -2070,13 +2186,15 @@ function hidupRamai(dt){
   // teman 5 B di luar halaman ikut masuk kelas saat pelajaran
   for(const k in npc)if(/^m(1[2-9]|2\d)$|^(raka|sinta)$/.test(k)){const o=npc[k];o.visible=!belajar||o.ikut||o==target()||(b.k=="pjok"&&k=="raka")}
   ORANG.forEach((o,i)=>{
+    if(o.sbm&&!belajar&&sekolah&&tujuanRehat(o)[0]!="X"){o.sbm=false;o.x=-34+((o.i||0)%5-2)*.8;o.z=-39.5;o.tuju=null;o.diam=0}
     const ada=OR.includes(o.k),
       utusan=belajar&&!upac&&!ada&&o.jenis=="murid"&&o.i==0&&o.k%3==0, // hanya beberapa anak yang keluar kelas
-      masuk=o.jenis=="umum"?belajar&&o.sekolahan:!sekolah||(belajar&&!upac&&!ada&&!utusan);
+      masuk=o.jenis=="umum"?belajar&&o.sekolahan:(o.sbm&&!belajar&&sekolah)||!sekolah||(belajar&&!upac&&!ada&&!utusan);
+    if(belajar||!sekolah)o.sbm=false;
     if(masuk){o.x=-34+(i%5-2)*.8;o.z=-39.5;o.tuju=null;o.diam=(i%40)*.25;for(const m of[badanI,kepalaI,tutupI])m.setMatrixAt(i,NOLM);for(const n of[0,1]){kakiI.setMatrixAt(i*2+n,NOLM);tanganI.setMatrixAt(i*2+n,NOLM)}return}
     let y=0,kaki=0,t=[0,0],duduk=false,jalan=false;const w=wkt+o.f,c=ZONA[o.k];
     if(o.jenis=="umum"){jalan=jalanKe(o,dt,o.area,o.v);if(!jalan)t=[0,-.5+Math.sin(w*3)*.4]}
-    else if(!belajar){jalan=jalanKe(o,dt,HALAMAN,o.v*1.3);if(!jalan)t=[Math.sin(w*2)*.3,-.6+Math.sin(w*3)*.5]}
+    else if(!belajar){jalan=rehatSebar(o,dt);if(!jalan)t=[Math.sin(w*2)*.3,-.6+Math.sin(w*3)*.5]}
     else if(utusan){ // dari kelas menuju Ruang Guru memanggil guru, lalu kembali
       const f=(wkt*.06+o.k*.13)%1,a=f<.5?f*2:2-f*2;
       o.x=-45+Math.min(a/.7,1)*11;o.z=a<.7?-62+a/.7*23:-39+(a-.7)/.3*7;
