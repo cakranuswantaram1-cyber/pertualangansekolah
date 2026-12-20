@@ -140,6 +140,61 @@ body.adegan #adegan{display:flex}body.adegan #joy,body.adegan #btns{visibility:h
 #judul .sub{font:700 clamp(12px,2.6vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px #000c}
 @media (orientation:portrait){#stkanan>#judul{display:flex}#stkanan{align-items:center}#judul{align-items:center;text-align:center}#judul .jd{align-items:center}}
 #btns{flex-wrap:wrap-reverse;justify-content:flex-end;max-width:calc(100vw - 180px)}
+/* ===== menu Misi / Jurnal ===== */
+#bmisi{background:var(--accent);color:#14202e;border-color:var(--accent);padding:10px 12px}
+#goal .mp{margin-top:2px;font-size:13px;font-weight:700;color:var(--accent)}
+#mi{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#0c141ee6;padding:3vh 4vw}
+#mi>div{background:var(--panel);border-left:5px solid var(--accent);padding:14px 18px;width:min(640px,94vw);max-height:94vh;overflow:auto;touch-action:auto;-webkit-overflow-scrolling:touch}
+#mi h2{margin:0;font:800 28px "Barlow Condensed",sans-serif;color:var(--accent);letter-spacing:.08em}
+#mi .rs{font-size:14px;color:#cfe3f7;margin:2px 0 6px}
+#mi .tb{display:flex;gap:8px;margin:8px 0}
+#mi .tb button{flex:1}
+#mi .tb button.on{background:var(--accent);color:#14202e;border-color:var(--accent)}
+#mi .gp{margin:12px 0 2px;font:800 13px "Barlow Condensed",sans-serif;letter-spacing:.2em;color:var(--ok);text-transform:uppercase}
+#mi .mk{background:#ffffff12;border:1px solid #ffffff22;border-radius:10px;padding:8px 12px;margin:6px 0}
+#mi .mk.lc{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#mi .mh{display:flex;justify-content:space-between;gap:8px;font:800 19px "Barlow Condensed",sans-serif}
+#mi .mh span{color:var(--ok);white-space:nowrap}
+#mi .md{font-size:14px;color:#dfe9f4;margin:2px 0 6px}
+#mi .mb{height:8px;border-radius:4px;background:#ffffff26;overflow:hidden}
+#mi .mb i{display:block;height:100%;background:linear-gradient(90deg,#ffb627,#ff7a3d)}
+#mi .mf{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-weight:700}
+#mi .mf button{padding:4px 12px;font-size:14px}
+#mi .kos{padding:20px;text-align:center;color:#b9cde2}
+#mi .r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+#mt{left:50%;top:24%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;z-index:8;padding:10px 30px;min-width:min(420px,80vw);background:linear-gradient(180deg,#000a,#000d);border-top:3px solid var(--accent);border-bottom:3px solid var(--accent);text-shadow:0 2px 6px #000}
+#mt.on{animation:mtAnim 3.3s ease both}
+#mt small{display:block;font:800 15px "Barlow Condensed",sans-serif;letter-spacing:.35em;color:var(--accent)}
+#mt b{display:block;font:800 clamp(26px,7vh,44px)/1.05 "Barlow Condensed",sans-serif;color:#fff;text-transform:uppercase}
+#mt span{display:block;font:700 18px "Barlow Condensed",sans-serif;color:var(--ok)}
+@keyframes mtAnim{0%{opacity:0;transform:translateX(-50%) scale(.85)}10%,85%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1.04)}}
+/* ===== HP dalam game ===== */
+#bhp{background:#4aa8ff;color:#06121f;border-color:#4aa8ff;padding:10px 16px}
+#btns .hp-h{display:none}
+#hp{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#0c141ecc;padding:2vh 4vw}
+#hp>div{width:min(400px,94vw);max-height:96vh;display:flex;flex-direction:column;background:#101820;border:3px solid #3a4a5c;border-radius:26px;box-shadow:0 20px 60px #000c;overflow:hidden}
+#hp .pt{display:flex;justify-content:space-between;padding:8px 20px;font:700 15px "Barlow Condensed",sans-serif;background:#0b1118;color:#cfe3f7}
+#hpb{padding:10px 12px;overflow:auto;flex:1;min-height:0;touch-action:auto;-webkit-overflow-scrolling:touch}
+#hp .ag{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#hp .ap{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;border:0;background:#1d2b3b;color:#fff;font:700 12px system-ui,sans-serif}
+#hp .ap .ic{font-size:28px;line-height:1.1}
+#hp .ap .bd{position:absolute;top:2px;right:6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ff4d5a;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center}
+#hp .ap .bd:empty{display:none}
+#hp h3{margin:0 0 6px;font:800 22px "Barlow Condensed",sans-serif;color:var(--accent);letter-spacing:.06em}
+#hp .hi{margin:8px 0;font-size:13px;color:#b9cde2}
+#hp .rw{background:#ffffff12;border:1px solid #ffffff22;border-radius:10px;padding:7px 11px;margin:6px 0}
+#hp .rh{display:flex;justify-content:space-between;gap:8px;font:800 17px "Barlow Condensed",sans-serif}
+#hp .rh span{color:#9fb6cc;font-weight:700;white-space:nowrap}
+#hp .rt{font-size:14px;color:#e6eef7;margin:2px 0}
+#hp .rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#hp .kc{padding:4px 12px;font-size:14px}
+#hp .kc.pr{background:var(--accent);color:#14202e;border-color:var(--accent)}
+#hp .kos{padding:18px;text-align:center;color:#b9cde2}
+#hp .pn{display:flex;gap:8px;padding:8px 12px;background:#0b1118}
+#hp .pn button{flex:1;padding:7px}
+#hn{left:50%;top:calc(92px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-14px);opacity:0;pointer-events:none;z-index:8;max-width:min(520px,86vw);padding:9px 18px;border-radius:14px;background:#101820f2;border:1px solid #ffffff3a;border-left:4px solid #4aa8ff;font:700 15px/1.3 "Barlow Condensed",sans-serif;text-align:center;box-shadow:0 8px 24px #0009}
+#hn.on{animation:hnAnim 3.6s ease both}
+@keyframes hnAnim{0%{opacity:0;transform:translateX(-50%) translateY(-14px)}8%,86%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500&family=Barlow+Condensed:wght@700;800&display=swap">
 <link rel="manifest" href="manifest.json">
@@ -3938,6 +3993,389 @@ act=function(){
   if(!busy&&!A&&near&&near.piketAktif&&near.nm)return pktBicara(near);
   _actPkt();
 };
+// ===== MISI / JURNAL ala GTA =====
+// Modul tambahan: tidak mengubah fungsi lama, hanya membungkus hud() dan menambah tombol, panel, dan notifikasi.
+(()=>{
+const MC=()=>S.mc||(S.mc={}),ML=()=>S.ml||(S.ml={}),MF=()=>{const f=S.mf||(S.mf={});if(!f.r)f.r={};return f},DONE=()=>S.misi||(S.misi={});
+const hariTotal=()=>Math.max(0,((S.sem||1)-1)*MINGGU*6+((S.minggu||1)-1)*6+(S.hari||0));
+const rata=()=>{const n=S.nilai||{},a=Object.keys(n).filter(k=>n[k]&&n[k].length).map(k=>n[k].reduce((p,q)=>p+q)/n[k].length);return a.length>=3?a.reduce((p,q)=>p+q)/a.length:0};
+const nomor=(x,d=0)=>Number.isFinite(+x)?+x:d;
+
+// ---- pencatat kemajuan ----
+// penghitung yang bisa direset game (teman, baca, kerja, dll) dijumlahkan lewat selisih naik
+const SUMBER={
+  teman:()=>nomor(S.teman),
+  baca:()=>nomor(S.baca),
+  kerja:()=>typeof S.kerja=="number"?nomor(S.kerja):0,
+  sampah:()=>nomor(S.sampahOk),
+  panen:()=>{const h=S.gudang&&S.gudang.hasil;return h?Object.keys(h).reduce((a,k)=>a+nomor(h[k]),0):0}
+};
+function lacakDelta(){const c=MC(),l=ML();
+  for(const k in SUMBER){const cur=SUMBER[k]();
+    if(l[k]==null){c[k]=cur;l[k]=cur;continue}
+    if(cur>l[k])c[k]=(c[k]||0)+(cur-l[k]);
+    l[k]=cur}}
+// nilai tertinggi yang pernah dicapai (shalat, nilai, tabungan) dan awal rentetan "tanpa terlambat"
+function lacakMax(){const f=MF();
+  f.shalat=Math.max(f.shalat||0,new Set(S.shalat||[]).size);
+  f.nilai=Math.max(f.nilai||0,rata());
+  f.tab=Math.max(f.tab||0,nomor(S.tab));
+  f.uang=Math.max(f.uang||0,nomor(S.uang)+nomor(S.tab));
+  if(f.mulai==null)f.mulai=0;
+  if(S.telat>0||S.bolos>0)f.mulai=Math.max(f.mulai,hariTotal())}
+
+// ---- daftar misi ----
+const rp=(v,t)=>`Rp${v}.000 / Rp${t}.000`;
+const km=(v,t)=>`${(v/1000).toFixed(1).replace(".",",")} / ${t/1000} km`;
+const cv=k=>()=>MC()[k]||0;
+const KENDARAAN=["motor","sepeda","mobil","angkot"];
+const MISI=[
+ {id:"m_hari",g:"Sekolah",nm:"Murid Teladan",ds:"Jalani satu minggu sekolah penuh (6 hari).",t:6,v:()=>Math.min(6,hariTotal()),hd:15},
+ {id:"m_tepat",g:"Sekolah",nm:"Tepat Waktu",ds:"Enam hari sekolah berturut-turut tanpa terlambat dan tanpa bolos.",t:6,v:()=>Math.max(0,Math.min(6,hariTotal()-(MF().mulai||0))),hd:20},
+ {id:"m_nilai",g:"Sekolah",nm:"Murid Berprestasi",ds:"Capai nilai rata-rata 80 atau lebih di rapor (minimal 3 mata pelajaran).",t:80,v:()=>Math.round(MF().nilai||0),hd:25,fmt:(v,t)=>`${v} / ${t}`},
+ {id:"m_smt",g:"Sekolah",nm:"Satu Semester",ds:"Selesaikan satu semester penuh dan terima rapornya.",t:MINGGU*6,v:()=>Math.min(MINGGU*6,hariTotal()),hd:30},
+ {id:"m_shalat",g:"Ibadah",nm:"Lima Waktu Lengkap",ds:"Tunaikan kelima shalat fardu dalam satu hari.",t:5,v:()=>MF().shalat||0,hd:15},
+ {id:"m_baca",g:"Kegiatan",nm:"Kutu Buku",ds:"Baca 5 buku di perpustakaan atau pojok baca.",t:5,v:cv("baca"),hd:10},
+ {id:"m_teman",g:"Kegiatan",nm:"Sahabat Sejati",ds:"Ajak main, traktir, atau belajar bareng teman sebanyak 10 kali.",t:10,v:cv("teman"),hd:15},
+ {id:"m_sampah",g:"Kegiatan",nm:"Pahlawan Kebersihan",ds:"Buang sampah pada tempatnya dengan benar 3 kali.",t:3,v:cv("sampah"),hd:10},
+ {id:"m_kerja",g:"Ekonomi",nm:"Anak Rajin",ds:"Ambil kerja sambilan sepulang sekolah sebanyak 3 kali.",t:3,v:cv("kerja"),hd:15},
+ {id:"m_tab",g:"Ekonomi",nm:"Rajin Menabung",ds:"Kumpulkan tabungan Rp20.000 lewat Pak Irfan di Ruang Guru.",t:20,v:()=>Math.min(20,MF().tab||0),hd:10,fmt:rp},
+ {id:"m_uang",g:"Ekonomi",nm:"Juragan Cilik",ds:"Kumpulkan total uang saku dan tabungan Rp100.000.",t:100,v:()=>Math.min(100,MF().uang||0),hd:25,fmt:rp},
+ {id:"m_panen",g:"Ekonomi",nm:"Peternak Cilik",ds:"Panen 5 hasil ternak, misalnya telur atau susu.",t:5,v:cv("panen"),hd:15},
+ {id:"m_jalan",g:"Jelajah",nm:"Jalan-Jalan",ds:"Berjalan atau berkendara sejauh 1 km.",t:1000,v:()=>Math.min(1000,Math.round(MC().jarak||0)),hd:5,fmt:km},
+ {id:"m_kota",g:"Jelajah",nm:"Penjelajah Kota",ds:"Tempuh perjalanan sejauh 5 km di dalam game.",t:5000,v:()=>Math.min(5000,Math.round(MC().jarak||0)),hd:20,fmt:km},
+ {id:"m_keliling",g:"Jelajah",nm:"Keliling Madrasah",ds:"Masuki 8 tempat berbeda: ruang kelas, kantin, masjid, pasar, dan lainnya.",t:8,v:()=>Math.min(8,Object.keys(MF().r).length),hd:10},
+ {id:"m_semua",g:"Jelajah",nm:"Hafal Semua Tempat",ds:"Masuki semua tempat yang bisa dikunjungi di kota.",t:Object.keys(R).length,v:()=>Math.min(Object.keys(R).length,Object.keys(MF().r).length),hd:30},
+ {id:"m_jalanan",g:"Jelajah",nm:"Raja Jalanan",ds:"Naik motor, sepeda, mobil, dan angkot, masing-masing sekali.",t:KENDARAAN.length,v:()=>KENDARAAN.filter(k=>MF()["k_"+k]).length,hd:20}
+];
+const fmtP=m=>m.fmt?m.fmt(m.v(),m.t):`${Math.min(m.v(),m.t)} / ${m.t}`;
+const aktif=()=>MISI.filter(x=>!DONE()[x.id]);
+
+// ---- cek penyelesaian, hadiah, notifikasi ----
+const antri=[];let sedangToast=false;
+function cekMisi(){
+  let n=0;
+  try{
+    lacakDelta();lacakMax();
+    const d=DONE();
+    for(const x of MISI){if(d[x.id])continue;if(x.v()>=x.t){d[x.id]=1;S.uang=nomor(S.uang)+x.hd;antri.push(x);n++}}
+    if(n)save();
+  }catch(e){}
+  return n;
+}
+const _hudMisi=hud;
+hud=function(){
+  cekMisi();_hudMisi();
+  try{const m=pantauan();if(m){const d=document.createElement("div");d.className="mp";d.textContent=`◆ ${m.nm}: ${fmtP(m)}`;$("goal").appendChild(d)}}catch(e){}
+};
+function pantauan(){
+  const a=aktif();if(!a.length||S.lacak===null)return null;
+  return a.find(x=>x.id===S.lacak)||a.slice().sort((p,q)=>q.v()/q.t-p.v()/p.t)[0];
+}
+
+// notifikasi "MISI SELESAI" ala GTA
+const toast=document.createElement("div");toast.id="mt";toast.className="ui";toast.setAttribute("aria-live","polite");
+toast.innerHTML="<small>MISI SELESAI</small><b></b><span></span>";document.body.appendChild(toast);
+function jingle(){try{if(ac&&OPT.suara){const t=ac.currentTime;[523,659,784,1047].forEach((f,i)=>nada(f,t+i*.11,.28,"triangle",.1))}}catch(e){}}
+setInterval(()=>{
+  if(sedangToast||!antri.length||document.body.classList.contains("menu"))return;
+  const x=antri.shift();sedangToast=true;
+  toast.querySelector("b").textContent=x.nm;toast.querySelector("span").textContent=`+Rp${x.hd}.000`;
+  toast.classList.remove("on");void toast.offsetWidth;toast.classList.add("on");jingle();
+  setTimeout(()=>{toast.classList.remove("on");sedangToast=false},3300);
+},400);
+
+// ---- pelacak gerak: jarak, tempat, kendaraan ----
+let lp=null,lr=null;
+setInterval(()=>{
+  if(document.body.classList.contains("menu"))return;
+  try{
+    const f=MF();let ubah=false;
+    if(room&&!f.r[room]){f.r[room]=1;ubah=true}
+    const nv=ride===bike?"motor":ride===sepeda?"sepeda":ride===mobilSaya?"mobil":ride===angkotSaya?"angkot":null;
+    if(nv&&!f["k_"+nv]){f["k_"+nv]=1;ubah=true}
+    const P=me.position;
+    if(lp&&lr===room){const d=Math.hypot(P.x-lp.x,P.z-lp.z);if(d>0&&d<15){const c=MC();c.jarak=(c.jarak||0)+d;ubah=true}}
+    lp={x:P.x,z:P.z};lr=room;
+    if(ubah&&cekMisi()>0)hud();
+  }catch(e){}
+},500);
+
+// ---- panel Misi ----
+const mi=document.createElement("div");mi.id="mi";mi.setAttribute("role","dialog");mi.setAttribute("aria-label","Misi");
+mi.innerHTML="<div><h2>MISI</h2><div class=\"rs\" id=\"mirs\"></div><div class=\"tb\"><button id=\"mita\"></button><button id=\"mits\"></button></div><div id=\"mili\"></div><div class=\"r\"><button id=\"mix\">Tutup</button></div></div>";
+document.body.appendChild(mi);
+let tab="aktif";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function render(){
+  const d=DONE(),a=aktif(),s=MISI.filter(x=>d[x.id]),hadiah=s.reduce((p,x)=>p+x.hd,0),pm=pantauan();
+  $("mirs").textContent=`Selesai ${s.length} dari ${MISI.length} misi · Hadiah terkumpul Rp${hadiah}.000`;
+  $("mita").textContent=`Aktif (${a.length})`;$("mits").textContent=`Selesai (${s.length})`;
+  $("mita").classList.toggle("on",tab=="aktif");$("mits").classList.toggle("on",tab=="selesai");
+  const list=tab=="aktif"?a:s,box=$("mili");box.replaceChildren();
+  if(!list.length){box.appendChild(el("div","kos",tab=="aktif"?"Semua misi sudah selesai. Hebat sekali!":"Belum ada misi yang selesai. Ayo mulai petualanganmu!"));return}
+  let g=null;
+  for(const m of list){
+    if(m.g!==g){g=m.g;box.appendChild(el("div","gp",g))}
+    const c=el("div","mk"+(tab=="aktif"&&pm&&pm.id==m.id?" lc":"")),h=el("div","mh");
+    h.append(el("b",null,(tab=="selesai"?"✓ ":"")+m.nm),el("span",null,`+Rp${m.hd}.000`));
+    c.append(h,el("div","md",m.ds));
+    if(tab=="aktif"){
+      const b=el("div","mb"),i=document.createElement("i");i.style.width=Math.max(0,Math.min(100,m.v()/m.t*100))+"%";b.appendChild(i);
+      const f=el("div","mf"),on=pm&&pm.id==m.id,bt=el("button",null,on?"Dipantau ✓":"Pantau");
+      bt.onclick=()=>{S.lacak=on?null:m.id;save();render();hud()};
+      f.append(el("span",null,fmtP(m)),bt);c.append(b,f);
+    }
+    box.appendChild(c);
+  }
+}
+$("mita").onclick=()=>{tab="aktif";render()};
+$("mits").onclick=()=>{tab="selesai";render()};
+function buka(){
+  if(busy||menuAktif||document.body.classList.contains("menu"))return;
+  cekMisi();busy=true;diam();render();mi.style.display="flex";mi.firstChild.scrollTop=0;
+}
+function tutup(){mi.style.display="none";close()}
+$("mix").onclick=tutup;
+const tombol=document.createElement("button");tombol.id="bmisi";tombol.textContent="Misi";
+$("btns").insertBefore(tombol,$("bj"));tombol.onclick=()=>{if(!busy)buka()};
+// J membuka/menutup panel; Escape menutup panel lebih dulu sebelum menu utama
+addEventListener("keydown",e=>{
+  if(mi.style.display=="flex"){if(e.code=="Escape"||e.code=="KeyJ"){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)tutup()}return}
+  if(e.code=="KeyJ"&&!e.repeat)buka();
+},true);
+cekMisi();
+})();
+// ===== HP DALAM GAME =====
+// Pusat menu ala GTA: Pesan, Angkot, GPS, Alarm, dan pintasan Jadwal/Rapor/Dompet/Misi.
+// Modul tambahan: fungsi lama tidak diubah.
+(()=>{
+const H=()=>{const h=S.hp||(S.hp={});for(const k of["baca","notif","alarm","tegur"])if(!h[k])h[k]={};return h};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const menuUtama=()=>document.body.classList.contains("menu");
+const hariNama=()=>HARI[S.hari]||"Minggu";
+const hariId=()=>{try{return hariIni()}catch(e){return [S.sem,S.minggu,S.hari].join("-")}};
+const blokNow=()=>{try{return blok()}catch(e){return null}};
+
+// ---- aturan HP di kelas ----
+const RUANG_SEKOLAH=["kelas","kelas4b","kelas5a","lab","perpus","lorong","lantai3","kantor","ruangguru","kantin"];
+function pelajaran(){
+  const b=blokNow();
+  if(!b||S.rutin<5||S.menit<b.mulai||S.menit>=b.selesai)return null;
+  try{if(rehat())return null}catch(e){return null}
+  const disekolah=RUANG_SEKOLAH.includes(room)||(room=="kota"&&(b.k=="pjok"||b.k=="up"));
+  return disekolah?b:null;
+}
+function tegurHP(b,lanjut){
+  const key=hariId()+"-"+S.blok,guru=GURU[P[b.k][1]]||"Guru";
+  if(H().tegur[key])return lanjut();
+  say("Sedang pelajaran",`${P[b.k][0]} sedang berlangsung. ${guru} melihatmu membuka HP.\n\nHP tidak boleh dipakai saat pelajaran. Simpan dulu, ya, lalu buka lagi setelah istirahat.`,[
+    ["Simpan HP",close],
+    ["Tetap buka (−5 nilai kebaikan)",()=>{
+      H().tegur[key]=1;S.siang-=5;S.hariIni-=5;
+      catat("Main HP saat pelajaran","HP tidak boleh dipakai saat pelajaran. Perhatikan guru supaya paham dan nilaimu bagus.");
+      save();hud();lanjut();
+    }]
+  ]);
+}
+
+// ---- pesan ----
+function daftarPesan(){
+  const id=hariId(),L=[],sh=S.shalat||[];
+  const add=(k,w,dari,ikon,teks,tempat)=>{if(S.menit>=w)L.push({id:id+"-"+k,w,dari,ikon,teks,tempat})};
+  const nama=stu[(S.hari*3+S.minggu+S.sem)%stu.length][0],h0=J[S.hari]&&J[S.hari][0];
+  add("ibu1",240,"Ibu","👩","Assalamualaikum, Nak. Jangan lupa shalat tepat waktu dan belajar yang rajin, ya.");
+  if(h0)add("wali",360,"Pak Irfan","👨‍🏫",`Hari ini ${hariNama()}, pelajaran pertama ${P[h0.k][0]} pukul ${jam(h0.mulai)}. Jangan sampai terlambat, ya.`);
+  add("eni",540,"Bu Eni","🍜","Gorengan dan mie ayam hangat sudah siap di kantin. Mampir, ya!","kantin");
+  add("tab",600,"Pak Irfan","👨‍🏫",S.tab?`Tabunganmu sekarang Rp${S.tab}.000. Terus menabung, ya. Itu kebiasaan baik.`:"Ayo mulai menabung. Temui Bapak di Ruang Guru saat istirahat.");
+  if(S.telat>0)add("telat",360,"Pak Irfan","👨‍🏫",`Semester ini kamu sudah terlambat ${S.telat} kali. Ayo perbaiki, Bapak percaya kamu bisa.`);
+  add("dzuhur",720,"Ibu","👩","Sudah masuk waktu Dzuhur, Nak. Shalat dulu, ya.","masjid");
+  add("teman",780,"Teman: "+nama,"🧑",`Nanti sore main bola di lapangan, yuk! Tapi selesaikan dulu kewajibanmu, ya.`);
+  add("ashar",915,"Ibu","👩","Sudah masuk waktu Ashar, Nak. Jangan ditunda, ya.","masjid");
+  add("magrib",1080,"Ibu","👩","Sudah Magrib. Ayo shalat, lalu belajar dan makan malam.","masjid");
+  add("isya",1155,"Ibu","👩","Sudah masuk waktu Isya, Nak. Setelah itu bersiap tidur, ya.","masjid");
+  if(S.nasihat&&S.nasihat.length)add("nasihat",240,"Ibu","👩","Nak, nanti kalau sudah pulang, Ibu mau bicara sebentar, ya.");
+  if(S.en<30)add("capek",240,"Ibu","👩","Kamu kelihatan capek. Makan dan istirahat dulu, ya, Nak.","kantin");
+  L.sort((a,b)=>b.w-a.w);
+  // buang catatan hari lama supaya penyimpanan tidak membesar
+  const h=H();for(const k of["baca","notif"])for(const x in h[k])if(!x.startsWith(id+"-"))delete h[k][x];
+  return L;
+}
+const belumDibaca=()=>daftarPesan().filter(m=>!H().baca[m.id]);
+const adaTempat=k=>{try{return tempat().find(t=>t.k==k)}catch(e){return null}};
+
+// ---- notifikasi ----
+const hn=el("div","ui");hn.id="hn";hn.setAttribute("aria-live","polite");document.body.appendChild(hn);
+const antri=[];let tampilNotif=false;
+const notif=t=>antri.push(t);
+setInterval(()=>{
+  if(tampilNotif||!antri.length||menuUtama())return;
+  hn.textContent=antri.shift();tampilNotif=true;
+  hn.classList.remove("on");void hn.offsetWidth;hn.classList.add("on");
+  setTimeout(()=>{hn.classList.remove("on");tampilNotif=false},3600);
+},400);
+function bunyiAlarm(){try{if(ac&&OPT.suara){const t=ac.currentTime;for(let i=0;i<3;i++)nada(880,t+i*.22,.14,"square",.06)}}catch(e){}}
+function bunyiPesan(){try{if(ac&&OPT.suara){const t=ac.currentTime;nada(660,t,.12,"sine",.08);nada(880,t+.13,.16,"sine",.08)}}catch(e){}}
+
+// ---- alarm ----
+const ALARM=[
+  ["subuh","Subuh",270,"Alarm: waktunya shalat Subuh"],
+  ["berangkat","Berangkat sekolah",390,"Alarm: bersiap berangkat, sekolah masuk pukul 07.00"],
+  ["dzuhur","Dzuhur",720,"Alarm: waktunya shalat Dzuhur"],
+  ["ashar","Ashar",915,"Alarm: waktunya shalat Ashar"],
+  ["magrib","Magrib",1080,"Alarm: waktunya shalat Magrib"],
+  ["isya","Isya",1155,"Alarm: waktunya shalat Isya"],
+  ["tidur","Waktu tidur",1290,"Alarm: sudah malam, saatnya bersiap tidur"]
+];
+let lm=null;
+setInterval(()=>{
+  if(menuUtama())return;
+  try{
+    const m=S.menit;
+    if(lm!=null&&m>lm){
+      const on=H().alarm;
+      for(const[k,,t,teks]of ALARM)if(on[k]&&lm<t&&m>=t){notif("⏰ "+teks);bunyiAlarm()}
+    }
+    lm=m;
+    // pesan baru
+    const baru=daftarPesan().filter(x=>!H().notif[x.id]);
+    if(baru.length){
+      baru.forEach(x=>H().notif[x.id]=1);
+      const dari=[...new Set(baru.map(x=>x.dari))].join(", ");
+      notif(`📱 ${baru.length>1?baru.length+" pesan baru":"Pesan baru"} dari ${dari}`);bunyiPesan();
+      if(hp.style.display=="flex"&&layar=="home")render();
+    }
+  }catch(e){}
+},700);
+
+// ---- panel HP ----
+const hp=el("div");hp.id="hp";hp.setAttribute("role","dialog");hp.setAttribute("aria-label","HP");
+hp.innerHTML="<div><div class=\"pt\"><span id=\"hpj\"></span><span id=\"hps\"></span></div><div id=\"hpb\"></div><div class=\"pn\"><button id=\"hpk\">‹ Kembali</button><button id=\"hpx\">Tutup</button></div></div>";
+document.body.appendChild(hp);
+let layar="home";
+const body=()=>document.getElementById("hpb");
+function statusBar(){
+  document.getElementById("hpj").textContent=`${hariNama()}, ${jam(S.menit)}`;
+  document.getElementById("hps").textContent=`Rp${S.uang?S.uang+".000":0}`;
+}
+const judul=t=>body().appendChild(el("h3",null,t));
+const baris=()=>body().appendChild(el("div","rw"));
+const tombolKecil=(t,f,c)=>{const b=el("button",c||"kc",t);b.onclick=f;return b};
+const buka=k=>{layar=k;render()};
+
+function render(){
+  statusBar();body().replaceChildren();
+  document.getElementById("hpk").style.visibility=layar=="home"?"hidden":"visible";
+  ({home:lHome,pesan:lPesan,angkot:lAngkot,gps:lGps,alarm:lAlarm}[layar]||lHome)();
+  body().scrollTop=0;
+}
+// jalan pintas: tutup HP dulu supaya menu aslinya bisa dibuka
+function pintas(f){tutup();f()}
+function lHome(){
+  const g=el("div","ag"),n=belumDibaca().length;
+  const app=(ic,nm,f,badge)=>{const b=el("button","ap");b.append(el("span","ic",ic),el("small",null,nm));if(badge){b.appendChild(el("i","bd",badge))}b.onclick=f;g.appendChild(b)};
+  app("💬","Pesan",()=>buka("pesan"),n||"");
+  app("🚐","Angkot",()=>buka("angkot"));
+  app("📍","GPS",()=>buka("gps"));
+  app("⏰","Alarm",()=>buka("alarm"));
+  app("📅","Jadwal",()=>pintas(()=>$("bj").click()));
+  app("📊","Rapor",()=>pintas(()=>$("br").click()));
+  app("👛","Dompet",()=>pintas(()=>$("bd").click()));
+  app("🎯","Misi",()=>pintas(()=>{const m=$("bmisi");if(m)m.click()}));
+  body().appendChild(g);
+  const info=el("div","hi","Aturan HP: tidak boleh dipakai saat pelajaran di sekolah. Buka HP setelah istirahat atau sepulang sekolah.");
+  body().appendChild(info);
+}
+function lPesan(){
+  const L=daftarPesan();L.forEach(m=>H().baca[m.id]=1);save();
+  judul("Pesan");
+  if(!L.length){body().appendChild(el("div","kos","Belum ada pesan hari ini."));return}
+  for(const m of L){
+    const r=baris(),h=el("div","rh");
+    h.append(el("b",null,`${m.ikon} ${m.dari}`),el("span",null,jam(m.w)));
+    r.append(h,el("div","rt",m.teks));
+    const t=m.tempat&&adaTempat(m.tempat);
+    if(t){const f=el("div","rf");f.appendChild(tombolKecil("📍 Tandai "+t.nm,()=>{tandaPeta=t;notif("📍 "+t.nm+" ditandai di peta mini");layar="gps";render()}));r.appendChild(f)}
+  }
+}
+function lAngkot(){
+  judul("Panggil Angkot");
+  body().appendChild(el("div","hi",`Ongkos Rp3.000 sekali jalan, perjalanan sekitar 10 menit. Uang saku Rp${S.uang?S.uang+".000":0}, tabungan Rp${S.tab?S.tab+".000":0}.`));
+  if(room!="kota")return body().appendChild(el("div","kos","Keluar ke jalan dulu untuk memanggil angkot."));
+  if(ride)return body().appendChild(el("div","kos","Turun dari kendaraanmu dulu, baru bisa memanggil angkot."));
+  const L=tempat().map(t=>({t,d:Math.hypot(t.x-me.position.x,t.z-me.position.z)})).sort((a,b)=>a.d-b.d);
+  for(const{t,d}of L){
+    const r=baris(),h=el("div","rh");
+    h.append(el("b",null,"🚐 "+t.nm),el("span",null,`± ${Math.round(d)} m`));
+    r.append(h,el("div","rf",""));
+    r.lastChild.appendChild(tombolKecil("Antar ke sini",()=>naikAngkot(t,d)));
+  }
+}
+function naikAngkot(t,d){
+  const pintu=doors.find(x=>x.room==t.k&&x.to=="kota");
+  if(!pintu)return;
+  if(d<25)return notif("🚐 "+t.nm+" sudah dekat. Jalan kaki saja, ya.");
+  if(S.uang+(S.tab||0)<3)return notif("🚐 Uangmu kurang untuk ongkos angkot (Rp3.000).");
+  if(!ukBayar(3))return;
+  S.menit=Math.min(1320,S.menit+10);
+  hp.style.display="none";close();
+  go("kota",pintu.tx,pintu.tz);save();hud();
+  notif(`🚐 Angkot mengantarmu ke ${t.nm}. Ongkos Rp3.000.`);
+}
+function lGps(){
+  judul("GPS");
+  const aktif=tandaPeta,r0=baris();
+  r0.appendChild(el("div","rt",aktif?`Tujuan aktif: ${aktif.nm}. Penanda merah muda tampil di peta mini.`:"Belum ada tujuan. Pilih tempat di bawah untuk menandainya di peta mini."));
+  const f0=el("div","rf");
+  f0.appendChild(tombolKecil("🗺️ Peta besar",()=>pintas(()=>bukaPeta()),"kc pr"));
+  if(aktif)f0.appendChild(tombolKecil("Hapus penanda",()=>{tandaPeta=null;render()}));
+  r0.appendChild(f0);
+  const L=tempat().map(t=>({t,d:room=="kota"?Math.hypot(t.x-me.position.x,t.z-me.position.z):null}));
+  if(room=="kota")L.sort((a,b)=>a.d-b.d);
+  for(const{t,d}of L){
+    const r=baris(),h=el("div","rh"),pilih=aktif&&aktif.k==t.k;
+    h.append(el("b",null,(pilih?"📍 ":"")+t.nm),el("span",null,d==null?"":`± ${Math.round(d)} m`));
+    const f=el("div","rf");f.appendChild(tombolKecil(pilih?"Ditandai ✓":"Tandai",()=>{tandaPeta=pilih?null:t;render()}));
+    r.append(h,f);
+  }
+}
+function lAlarm(){
+  judul("Alarm");
+  body().appendChild(el("div","hi","Alarm berbunyi sesuai jam di dalam game, dan tetap menyala sampai kamu matikan."));
+  const on=H().alarm;
+  for(const[k,nm,t]of ALARM){
+    const r=baris(),h=el("div","rh");
+    h.append(el("b",null,"⏰ "+nm),el("span",null,jam(t)));
+    const f=el("div","rf");
+    f.appendChild(tombolKecil(on[k]?"Nyala ✓":"Mati",()=>{on[k]=on[k]?0:1;save();render()},on[k]?"kc pr":"kc"));
+    r.append(h,f);
+  }
+}
+
+function tampil(){busy=true;diam();layar="home";render();hp.style.display="flex"}
+function tutup(){hp.style.display="none";close()}
+function bukaHP(){
+  if(busy||A||menuAktif||menuUtama())return;
+  const b=pelajaran();
+  if(b)return tegurHP(b,tampil);
+  tampil();
+}
+document.getElementById("hpx").onclick=tutup;
+document.getElementById("hpk").onclick=()=>buka("home");
+
+// tombol HP dan penyederhanaan tombol lama (semua pindah ke dalam HP)
+const tombol=el("button",null,"HP");tombol.id="bhp";
+$("btns").insertBefore(tombol,$("klakson"));
+tombol.onclick=()=>bukaHP();
+for(const e of[...$("btns").children])if(["bj","br","bd","bmisi"].includes(e.id)||e.textContent=="Peta")e.classList.add("hp-h");
+// P membuka/menutup HP; Esc menutup HP lebih dulu sebelum menu utama
+addEventListener("keydown",e=>{
+  if(hp.style.display=="flex"){
+    if(e.code=="Escape"||e.code=="KeyP"){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)tutup()}
+    return}
+  if(e.code=="KeyP"&&!e.repeat)bukaHP();
+},true);
+})();
 atur();home();requestAnimationFrame(loop);
 </script><script>
 if("serviceWorker"in navigator&&location.protocol!="file:"){
