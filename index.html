@@ -153,7 +153,7 @@ body.adegan #adegan{display:flex}body.adegan #joy,body.adegan #btns{visibility:h
 <canvas class="ui" id="map" width="150" height="150" aria-label="Peta mini"></canvas>
 <div class="ui" id="stat"></div>
 <div class="ui" id="goal"></div>
-<div class="ui" id="snd"><button id="bsv">Simpan</button><button id="bm"></button><button id="bs"></button></div>
+<div class="ui" id="snd"><button id="bmenu">Menu</button><button id="bsv">Simpan</button><button id="bm"></button><button id="bs"></button></div>
 <div class="ui" id="joy"><div id="knob"></div></div>
 <div class="ui" id="btns"><button id="bj">Jadwal</button><button id="br">Rapor</button><button id="bd">Dompet</button><button id="klakson" style="display:none">Klakson</button><button id="use">Bicara</button><button id="run">Lari</button></div>
 <div class="ui" id="talk" aria-live="polite"><div id="who"></div><div id="text"></div><div id="opts"></div></div>
@@ -178,7 +178,8 @@ body.adegan #adegan{display:flex}body.adegan #joy,body.adegan #btns{visibility:h
 </div></div>
 <div id="start">
 <div id="stpt" aria-hidden="true"><i style="--x:8%;--s:5px;--d:9s;--w:0s"></i><i style="--x:19%;--s:3px;--d:12s;--w:2s"></i><i style="--x:31%;--s:6px;--d:10s;--w:5s"></i><i style="--x:44%;--s:4px;--d:13s;--w:1s"></i><i style="--x:57%;--s:5px;--d:11s;--w:6s"></i><i style="--x:68%;--s:3px;--d:9.5s;--w:3s"></i><i style="--x:79%;--s:6px;--d:12.5s;--w:7s"></i><i style="--x:90%;--s:4px;--d:10.5s;--w:4s"></i></div>
-<div id="sttop"><button id="stm"></button><button id="sts"></button><button id="stf">Layar penuh</button></div>
+<div id="sttop"><button id="stm"></button><button id="sts"></button><button id="stf">Layar penuh</button><button id="stkel">Keluar</button></div>
+<div id="bye" style="position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0c141ef5;text-align:center;padding:5vh 8vw"><div style="font:800 clamp(24px,6vh,40px) 'Barlow Condensed',sans-serif;color:#ffd36b">Terima kasih sudah bermain!</div><div style="max-width:30em;color:#cfe3f7">Progres sudah tersimpan. Kalau jendela tidak tertutup sendiri, tutup tab atau aplikasi ini lewat tombol Beranda atau Multitugas di perangkatmu.</div><button id="byeback">Kembali ke menu</button></div>
 <div id="stcard">
 <div class="stlogo" style="--i:0"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 3 17l21 12 21-12z" fill="#ffb627"/><path d="M11 24v10c0 3 6 8 13 8s13-5 13-8V24l-13 7z" fill="#ff8a3d"/><rect x="42" y="18" width="3" height="16" rx="1.5" fill="#ffd36b"/></svg><span>MI Islamiyah Purwawinangun</span></div>
 <h1 style="--i:1"><span>Pertualangan</span><span>Sekolah</span><span>Madrasah</span></h1>
@@ -932,7 +933,7 @@ function rapor(judul,opsi){
   say(judul||`Rapor semester ${S.sem} (sementara)`,baris.join("\n")+`\nJumlah: ${total}\nDisiplin pagi: ${S.pagi>0?"+":""}${S.pagi}\nShalat hari ini: ${S.shalat.join(", ")||"-"}\nSiang dan malam: ${S.siang>0?"+":""}${S.siang}\nTerlambat: ${S.telat} kali\nBolos: ${S.bolos||0} kali\nMain bareng teman: ${S.teman} kali\nBuku dibaca: ${S.baca}\nNama siswa: ${S.nama||"-"}\nWali kelas: Muhammad Irfan, S.Pd\nKepala madrasah: Hj. Ropina, S.Ag`,opsi);
 }
 function tidur(){
-  const lanjut=()=>{S.blok=0;S.jemput=false;menyusul=null;S.menit=240;S.rutin=0;S.pulang=0;S.hariIni=0;S.main=0;S.shalat=[];S.sudah=[];S.ph=0;S.en=100;S.uang+=10;atur();save();home();langkah()};
+  const lanjut=()=>{S.tasKelas=false;S.bangku=null;S.blok=0;S.jemput=false;menyusul=null;S.menit=240;S.rutin=0;S.pulang=0;S.hariIni=0;S.main=0;S.shalat=[];S.sudah=[];S.ph=0;S.en=100;S.uang+=10;atur();save();home();langkah()};
   if(++S.hari<6)return lanjut();
   S.hari=0;
   if(++S.minggu<=MINGGU)return lanjut();
@@ -972,7 +973,28 @@ function pamit(){
     ["Pamit sambil lalu tanpa salim",salah("Pamit sambil lalu tanpa salim","Pamit yang baik itu menghadap dan salim.",lambai)],
     ["Pamit seperti biasa, tapi diam-diam mau bolos",()=>ukBolos()]].sort(()=>Math.random()-.5));
 }
-function eat(h){if(S.uang<h)return say("Bu Eni","Uangmu kurang, Nak.");S.uang-=h;S.en=100;save();hud();adegan(()=>jajan(h>5?"mie ayam":"gorengan"),()=>{if(IKUT.length){S.teman++;save()}say("Bu Eni","Enak, kan? Energimu sudah penuh lagi."+(IKUT.length?"\nTeman-temanmu juga jajan sendiri, jadi makin akrab.":""))})}
+const SOAL_SAMPAH=[
+ ["Kulit pisang termasuk sampah apa dan masuk tong yang mana?","Organik, tong hijau","Anorganik, tong kuning","Boleh dibuang ke selokan"],
+ ["Bungkus plastik gorengan termasuk jenis sampah apa?","Sampah anorganik","Sampah organik","Sampah yang aman dibakar"],
+ ["Kamu tidak melihat tong sampah. Apa yang paling tepat?","Simpan di tas sampai ketemu tong","Taruh saja di pinggir jalan","Lempar ke selokan"]];
+function sampahKuis(){
+  const n=(S.sampahOk||0)+(S.sampahBuruk||0),q=SOAL_SAMPAH[n%SOAL_SAMPAH.length],pil=[q[1],q[2],q[3]].sort(()=>Math.random()-.5);
+  say("Bu Eni","Satu pertanyaan, Nak: "+q[0],pil.map(x=>[x,()=>{
+    const ok=x==q[1],p=ok?5:0;S.siang+=p;S.hariIni+=p;save();hud();
+    say("Bu Eni",ok?"Betul! "+q[1]+".\n\n+5 nilai kebaikan.":"Belum tepat. Jawaban yang benar: "+q[1]+". Tidak apa-apa, sekarang kamu jadi tahu.",[["Lanjut",close]])}]));
+}
+function buangBungkus(h,awal){
+  const jn=h>5?"bungkus mie ayam":"kertas minyak gorengan";
+  const salah=(t)=>()=>{
+    S.siang-=10;S.hariIni-=10;S.sampahBuruk=(S.sampahBuruk||0)+1;catat("Sampah","Buanglah sampah pada tempatnya. Sampah sembarangan membuat selokan tersumbat, lingkungan kotor, dan mengundang penyakit.");save();hud();
+    const b=S.sampahBuruk>=2?"\n\nBu Eni geleng-geleng: sampah yang menumpuk bisa menyumbat selokan dan menjadi sarang lalat dan tikus.":"";
+    say("Bu Eni",t+b+"\n\n−10 nilai kebaikan.",[["Pungut dan buang ke tong",()=>{S.siang+=5;S.hariIni+=5;save();hud();say("Bu Eni","Nah, begitu. Mengakui salah dan memperbaikinya itu baik.\n\n+5 nilai kebaikan.",[["Lanjut",sampahKuis]])}],["Biarkan saja",close]])};
+  say("Bu Eni",awal+"\n\nKamu memegang "+jn+". Mau diapakan?",[
+    ["Buang ke tong sampah",()=>{S.siang+=10;S.hariIni+=10;S.sampahOk=(S.sampahOk||0)+1;save();hud();say("Bu Eni","Pintar! Sampah di tempatnya, kantin tetap bersih dan nyaman.\n\n+10 nilai kebaikan.",[["Lanjut",sampahKuis]])}],
+    ["Selipkan di bawah meja",salah("Sampah di kolong meja bikin kantin kotor dan bau. Bu Eni terpaksa membersihkannya sendiri.")],
+    ["Lempar ke jalan",salah("Bungkusnya terbang ke jalan dan hanyut ke selokan. Sampah plastik sulit terurai.")]]);
+}
+function eat(h){if(S.uang<h)return say("Bu Eni","Uangmu kurang, Nak.");S.uang-=h;S.en=100;save();hud();adegan(()=>jajan(h>5?"mie ayam":"gorengan"),()=>{if(IKUT.length){S.teman++;save()}buangBungkus(h,"Enak, kan? Energimu sudah penuh lagi."+(IKUT.length?"\nTeman-temanmu juga jajan sendiri, jadi makin akrab.":""))})}
 function belanja(o){
   const d=o.jual;
   say(o.nm,d.sapa,[...d.menu.map(([n,h,en,t])=>[`${n} Rp${h}rb`,()=>{
@@ -998,6 +1020,59 @@ function hud(){
 const atas=new T.Group();atas.position.y=1.2;
 me.children.filter(o=>o!==me.limbs[0]&&o!==me.limbs[1]&&!o.userData.rok).forEach(o=>{o.position.y-=1.2;atas.add(o)});me.add(atas);
 const tas=atas.children.find(o=>o.material===mat(0x1f4f8f));
+// tas ditaruh di lantai dekat bangku pemain selama di sekolah; dibawa lagi saat pulang
+const tasMeja=box(.75,.9,.35,0x1f4f8f,R.kelas.cx+1.1,.45,9.55);tasMeja.rotation.y=.4;tasMeja.visible=false;
+let tasOleh=false;
+// ===== bangku kelas: 12 bangku barisan depan-tengah, 5 bangku baris belakang, dan bangku bawaan pemain (p) =====
+const SEAT_K=(()=>{const K=R.kelas.cx,a=[];
+  for(let i=0;i<12;i++)a.push({k:"g"+i,x:K-7.2+(i%4)*4.8,z:-3+(i>>2)*4});
+  [-8.4,-5.4,-2.4,2.4,5.4].forEach((d,i)=>a.push({k:"e"+i,x:K+d,z:9}));
+  a.push({k:"p",x:K,z:9});
+  a.forEach(q=>{q.bangku=true;q.position=new T.Vector3(q.x,0,q.z)});return a})();
+table(R.kelas.cx,7.8,2.2,1);box(1,.2,1,0x6b4a2f,R.kelas.cx,.7,9);
+const PENGHUNI=[...Array(12).keys()].map(i=>"m"+i).concat(["raka","m12","m13","m14","m15"]);
+const terisi=q=>PENGHUNI.some(k=>{const o=npc[k];return o&&o.sit&&o.room=="kelas"&&Math.hypot(o.position.x-q.x,o.position.z-(q.z+.1))<.8});
+const kursiSaya=()=>SEAT_K.find(q=>q.k==S.bangku)||SEAT_K[SEAT_K.length-1];
+const bagSpot=q=>[q.x+1.1,q.z+.55];
+async function tasBungkuk(bx,bz,taruh,teks){
+  const K=R.kelas.cx;ket(teks);kamDekat(3,5,7);
+  await jalan(bx+.8,bz+.5,6);hadap(bx,bz);
+  kamera([Math.min(K+10,bx+4),5,Math.min(10.2,bz+5)],[bx,1.5,bz-.5]);
+  await pose({b:.9,al:-1.2,ar:-1.2},.5);await tunggu(.2);
+  if(taruh)tasMeja.position.set(bx,.45,bz);
+  S.tasKelas=taruh;save();
+  await tunggu(.4);await pose({},.5);await tunggu(.3);
+}
+function taruhTas(){
+  adegan(async()=>{const[bx,bz]=bagSpot(kursiSaya());await tasBungkuk(bx,bz,true,"Masuk kelas, menaruh tas di dekat bangku")},close);
+}
+function ambilTas(lalu){
+  const K=R.kelas.cx;
+  adegan(async()=>{
+    if(room!="kelas")pindah("kelas",K,3);
+    await tasBungkuk(tasMeja.position.x,tasMeja.position.z,false,"Bel pulang, mengambil tas dari kelas");
+    S.bangku=null;save();
+  },lalu);
+}
+function dudukDi(q){
+  adegan(async()=>{
+    const cur=kursiSaya(),sekolah=S.rutin>=5&&!!blok(),[nx,nz]=bagSpot(q);
+    if(S.tasKelas&&cur!==q){const[cx,cz]=bagSpot(cur);await tasBungkuk(cx,cz,false,"Mengambil tas untuk pindah bangku");await tasBungkuk(nx,nz,true,"Menaruh tas di bangku baru")}
+    else if(!S.tasKelas&&sekolah)await tasBungkuk(nx,nz,true,"Menaruh tas di dekat bangku");
+    S.bangku=q.k;save();
+    ket("Duduk di bangku");kamDekat(3,5,7);
+    await jalan(q.x,q.z+.2,5);me.rotation.y=Math.PI;
+    await pose(POSE_DUDUK,.4);await tunggu(1.6);await pose({},.4);
+  },close);
+}
+function cekTas(){
+  if(room=="kelas"&&!busy&&!A&&!S.tasKelas&&S.rutin>=5&&blok())taruhTas();
+}
+function sinkronTas(){
+  const d=!!S.tasKelas;tasMeja.visible=d;
+  if(d){tas.visible=false;tasOleh=true}
+  else if(tasOleh){tas.visible=true;tasOleh=false}
+}
 const HC=R.rumah.cx;
 // kamar mandi, sajadah, kursi makan, selimut
 const kaca=new T.MeshLambertMaterial({color:0x6fc3d6,transparent:true,opacity:.85});
@@ -1191,8 +1266,9 @@ async function reaksi(ok){
   await pose({},.3);
 }
 async function belajar(){
-  const K=R.kelas.cx;ket("Duduk dan menulis pelajaran");kamera([K+4,5,3],[K,1.8,8]);
-  me.position.set(K,0,8.2);kotak(2.2,1.2,1,0x9a6b3f,K,.6,7);kotak(1,.06,.7,0xffffff,K,1.24,7.1);kotak(1,.2,1,0x6b4a2f,K,.7,8.3);me.rotation.y=Math.PI;await pose(POSE_DUDUK,.4);
+  const K=R.kelas.cx,q=kursiSaya();ket("Duduk dan menulis pelajaran");
+  kamera([Math.max(K-10,Math.min(K+10,q.x+4)),5,Math.max(-10.2,Math.min(10.2,q.z-5))],[q.x,1.8,q.z]);
+  me.position.set(q.x,0,q.z+.2);kotak(1,.06,.7,0xffffff,q.x,1.24,q.z-1.1);me.rotation.y=Math.PI;await pose(POSE_DUDUK,.4);
   for(let i=0;i<6;i++){await pose({...POSE_DUDUK,b:.25,al:-.9,ar:-1.1,zr:-.2},.22);await pose({...POSE_DUDUK,b:.25,al:-.9,ar:-1.1,zr:-.5},.22)}
   await pose({},.3);
 }
@@ -1228,6 +1304,7 @@ async function salimIbu(t){
 async function pulangTertib(){
   pindah("kota",-34,-22);await jalanJauh(-38,30,9,"Pulang sekolah, langsung menuju rumah");
   pindah("rumah",HC,5.5);await salimIbu("Assalamualaikum, Bu. Aku sudah pulang.");
+  ket("Ganti seragam dengan baju santai, seragam digantung rapi");await tunggu(1.4);bajuSantai();
   ket("Menunggu azan Dzuhur");await tunggu(1);S.menit=Math.max(S.menit,720);hud();
   await shalat("Dzuhur",4);
   await sarapan();
@@ -1262,7 +1339,7 @@ async function tanpaPamit(){pindah("rumah",HC,1);await lari("Berangkat les tanpa
 
 const SIANG=[
 {judul:"Sepulang sekolah",t:"Bel pulang sudah berbunyi. Apa yang kamu lakukan?",
- ok:["Langsung pulang, shalat Dzuhur, makan, lalu istirahat",pulangTertib,"Kewajiban terpenuhi, badan pun segar kembali. Orang tua juga tenang."],
+ ok:["Langsung pulang, ganti baju, shalat Dzuhur, makan, lalu istirahat",pulangTertib,"Kewajiban terpenuhi, badan pun segar kembali. Orang tua juga tenang."],
  w:[["Langsung main bola dengan teman",mainDulu,"Pulang dulu, ganti baju, shalat, dan makan. Main boleh setelah izin orang tua."],
     ["Langsung berangkat les",lesLangsung,"Les itu baik, tetapi pulang dulu untuk shalat, makan, dan memberi kabar."],
     ["Nongkrong dan jajan di pinggir jalan",nongkrong,"Orang tua menunggu di rumah. Nongkrong di jalan juga berbahaya."],
@@ -1288,7 +1365,7 @@ const SIANG=[
 ];
 const SHALAT=["Dzuhur","Ashar","Magrib",null,"Isya"],SELESAI=[810,1000,1110,1155,1170];
 function pulang(ulang){
-  const i=S.pulang;if(i>4)return malam();if(i==2&&S.main<2)return bermain();
+  const i=S.pulang;if(i>4)return malam();if(i>=1&&S.ganti!==hariIni())return gantiPaksa(()=>pulang());if(i==2&&S.main<2)return bermain();
   const L=SIANG[i],nilai=v=>{S.siang+=v;S.hariIni+=v;save();hud()};
   if(!ulang&&i>1){S.menit=Math.max(S.menit,[1060,1110,1160][i-2]);hud()}
   const benar=[L.ok[0],()=>{nilai(10);S.en=100;adegan(L.ok[1],()=>{
@@ -1794,6 +1871,7 @@ act=function(){
 // ===== waktu bebas siang: setelah Dzuhur, makan, dan istirahat, sebelum Ashar =====
 const _pulangSiang=pulang;
 pulang=function(ulang){
+  if(S.tasKelas){if(A){S.tasKelas=false;save()}else{ambilTas(()=>pulang(ulang));return}}
   const hari=`${S.sem}-${S.minggu}-${S.hari}`;
   if(S.pulang!=1||S.siangSelesai==hari||S.menit>=900){
     _pulangSiang(ulang);
@@ -2018,6 +2096,7 @@ function ajak(n){
 function baca(){say("Pustakawan","Selamat datang di Perpustakaan. Mau membaca?",[["Baca buku cerita (15 menit)",()=>{S.baca++;adegan(bacaBuku,()=>seru("Pustakawan",15,8,"Kamu membaca sampai selesai. Wawasanmu bertambah!"+(IKUT.length?"\nTeman-temanmu ikut membaca di sebelahmu.":"")))}],["Tidak jadi",close]])}
 function act(){
   if(busy||!near)return;
+  if(near.bangku)return dudukDi(near);
   if(near.to){if(S.rutin<5&&room=="rumah")return say("Ibu","Pamit dan salim dulu sebelum berangkat, Nak.");if(near.anim)return near.anim();return go(near.to,near.tx,near.tz,near.tyaw)}
   if(near=="ride"){if(ride)turun();else ride=dekat;return}
   if(S.rutin==4&&near==npc.ibu)return pamit();if(near==target()){const b=blok();if(!b)return nasihati(pulang);if(!b)return say("Ibu","Sudah pulang? Istirahat dulu, besok sekolah lagi.",[["Tidur",()=>adegan(tidurMalam,()=>{close();tidur()})]]);return b.k=="up"||S.jemput?ajar():jemput()}
@@ -2825,7 +2904,7 @@ function tampilCover(dt){
 function akhiriCover(){COVER.on=false;COVER.h.visible=COVER.k.visible=false;ball.visible=true;hud()}
 let last=0,step=0,hit=0,rh0=null;
 function loop(now){
-  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;if(menuAktif)busy=true;
   if($("start").style.display!="none"&&!matchMedia("(prefers-reduced-motion:reduce)").matches)yaw+=dt*.12;
   const P=me.position;let ix=0,iy=0,speed=0;
   if(!busy){
@@ -2878,8 +2957,9 @@ function loop(now){
     if(t&&!gol&&dist(t)<4)near=t;
     else near=doors.find(d=>dist(d)<2)||Object.values(npc).find(o=>o.nm&&o.visible&&!o.ikut&&dist(o)<(o.r||3))||Object.values(npc).find(o=>o.ikut&&!o.hewan&&o.visible&&dist(o)<3)||doors.find(d=>dist(d)<2.6)||((dekat=[bike,sepeda,mobilSaya,angkotSaya].filter(v=>dist(v)<(v.userData&&v.userData.mobil?4:3)).sort((a,b)=>dist(a)-dist(b))[0])?"ride":Object.values(npc).find(o=>o.ikut&&o.hewan&&o.visible&&dist(o)<3)||null);
   }
+  if(!ride&&room=="kelas"&&!gol&&S.rutin>=5&&near!==t){const q=SEAT_K.find(q=>dist(q)<1.4&&!terisi(q));if(q)near=q}
   $("use").style.display=near&&!busy?"block":"none";
-  $("use").textContent=near=="ride"?(ride?"Turun":dekat==sepeda?"Naik sepeda":dekat==bike?"Naik motor":"Naik "+dekat.userData.nm.toLowerCase()):near==wallet?"Ambil":near&&near.to?(near.lb||(near.to=="kota"?"Keluar":"Masuk "+R[near.to].nm)):near&&near.jual?"Beli":near&&near.hewan?"Rawat":near&&near.toko?"Beli":"Bicara";
+  $("use").textContent=near=="ride"?(ride?"Turun":dekat==sepeda?"Naik sepeda":dekat==bike?"Naik motor":"Naik "+dekat.userData.nm.toLowerCase()):near==wallet?"Ambil":near&&near.to?(near.lb||(near.to=="kota"?"Keluar":"Masuk "+R[near.to].nm)):near&&near.jual?"Beli":near&&near.hewan?"Rawat":near&&near.toko?"Beli":"Bicara";if(near&&near.bangku)$("use").textContent="Duduk";
   const wp=waypoint(t);beam.visible=!!wp&&!A;if(wp){beam.position.set(wp.position.x,15,wp.position.z);beam.scale.x=beam.scale.z=room=="kota"?1:.5}
   $("klakson").style.display=ride&&!busy?"block":"none";
   const q=R[room],D=q?7:naikMobil()?18:ride==bike?14:ride?12.5:11,v=new T.Vector3(P.x+Math.sin(yaw)*D,q?7.5:6.5,P.z+Math.cos(yaw)*D);
@@ -2888,11 +2968,13 @@ function loop(now){
   if(cover){}else if(A&&A.cam){cam.position.lerp(A.cam,Math.min(1,dt*4));A.at=(A.at||new T.Vector3(P.x,2,P.z)).lerp(A.look,Math.min(1,dt*5));cam.lookAt(A.at)}
   else{cam.position.lerp(v,Math.min(1,dt*8));cam.lookAt(P.x,q?2:3,P.z)}
   if(!cover){sun.position.set(P.x+30,50,P.z+20);sun.target.position.copy(P)}
-  volMusik();minimap();ren.render(sc,cam);requestAnimationFrame(loop);
+  cekTas();sinkronTas();volMusik();minimap();ren.render(sc,cam);requestAnimationFrame(loop);
 }
+let menuAktif=false;
 async function begin(){
   try{await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){}
   startAudio();document.body.classList.remove("menu");$("start").classList.add("keluar");setTimeout(()=>{$("start").style.display="none"},460);
+  if(menuAktif){menuAktif=false;busy=!!A||$("talk").style.display=="block";if(!busy)close();return}
   if(S.rutin<4)langkah();else if(S.rutin==5&&!blok())pulang();else close();
 }
 // ===== pilih pemain utama =====
@@ -2920,7 +3002,7 @@ $("plx").onclick=()=>{$("pl").style.display="none";lanjut=null};
 pakaiNama();
 let sudahMulai=false;const mulaiGame=()=>{if($("pl").style.display=="flex")return;if(!S.nama&&$("start").style.display!="none")return bukaPilih(mulaiGame);if(sudahMulai||$("start").style.display=="none"||$("sv").style.display=="flex")return;sudahMulai=true;begin().finally(()=>{sudahMulai=false})};
 $("go").onclick=mulaiGame;
-addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName!="TEXTAREA")mulaiGame()});
+addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName!="TEXTAREA"&&$("bye").style.display!="flex")mulaiGame()});
 function labelOpt(){const m="Musik: "+(OPT.musik?"Nyala":"Mati"),u="Suara: "+(OPT.suara?"Nyala":"Mati");$("bm").textContent=$("stm").textContent=m;$("bs").textContent=$("sts").textContent=u}
 $("bm").onclick=()=>{OPT.musik=+!OPT.musik;simpanOpt();labelOpt();startAudio()};
 $("bs").onclick=()=>{OPT.suara=+!OPT.suara;simpanOpt();labelOpt();if(!OPT.suara)diam()};
@@ -2929,7 +3011,7 @@ $("stf").onclick=async()=>{try{if(document.fullscreenElement)await document.exit
 if(!document.documentElement.requestFullscreen)$("stf").style.display="none";
 if(!window.speechSynthesis)$("bs").style.display=$("sts").style.display="none";
 labelOpt();
-$("new").onclick=()=>{if(ada()&&!confirm("Mulai dari awal akan menghapus progres yang tersimpan. Lanjut?"))return;reset();bukaPilih(begin)};
+$("new").onclick=()=>{if(ada()&&!confirm("Mulai dari awal akan menghapus progres yang tersimpan. Lanjut?"))return;menuAktif=false;reset();bukaPilih(begin)};
 // ===== simpan manual, ekspor/impor kode =====
 const KODE="SS3D1.";
 const ada=()=>{try{return !!localStorage.getItem("sekolah3d2")&&(S.sem>1||S.minggu>1||S.hari>0||S.rutin>0||S.menit!=240||S.uang!=15)}catch(e){return false}};
@@ -2978,6 +3060,22 @@ $("svf").onchange=e=>{
   r.readAsText(fl)
 };
 ["keydown","keyup"].forEach(n=>$("svt").addEventListener(n,e=>e.stopPropagation()));
+// ===== keluar ke menu utama, dan keluar dari game =====
+function keMenu(){
+  if(menuAktif||$("start").style.display!="none"||$("sv").style.display=="flex"||$("pl").style.display=="flex"||petaBesar.style.display=="block")return;
+  save();diam();menuAktif=true;busy=true;jx=jy=0;sprint=false;$("run").style.background="";$("knob").style.transform="";
+  for(const k in keys)keys[k]=0;
+  $("start").classList.remove("keluar");$("start").style.display="flex";document.body.classList.add("menu");infoAwal();
+}
+$("bmenu").onclick=keMenu;
+addEventListener("keydown",e=>{if(e.code=="Escape"&&!e.repeat)keMenu()});
+$("stkel").onclick=async()=>{
+  save();diam();try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+  try{if(ac)ac.suspend()}catch(e){}
+  $("bye").style.display="flex";
+  try{window.close()}catch(e){}
+};
+$("byeback").onclick=()=>{$("bye").style.display="none";if(OPT.musik)startAudio()};
 function infoAwal(){const a=ada();$("gol").textContent=a?"Lanjutkan":"Main";
   $("info").innerHTML=a?`<div class="jd">Progres tersimpan</div><span class="ch"><b>${HARI[S.hari]||"Senin"}</b>, pukul ${jam(S.menit)}</span><span class="ch">Minggu <b>${S.minggu}</b></span><span class="ch">Semester <b>${S.sem}</b></span><span class="ch">Uang <b>Rp${S.uang?S.uang+'.000':0}</b></span>`:""}
 infoAwal();
@@ -3090,12 +3188,663 @@ function klsMenu(g){
   ops.push(["Tidak jadi",close]);
   say(g.nm,info,ops);
 }
+const SOAL_BULI=[
+ ["Temanmu dijauhi saat main bola. Apa yang paling tepat?","Mengajaknya bergabung","Ikut menjauhinya","Menertawakannya"],
+ ["Kenapa ikut tertawa saat ada yang diejek itu keliru?","Karena ikut menyakiti dan menguatkan pelaku","Karena tertawa dilarang di sekolah","Karena ejekan itu hanya bercanda"],
+ ["Kamu belum berani menegur sendiri. Langkah yang baik?","Melapor ke guru","Diam lalu pergi","Menyebarkan ceritanya"]];
+const blNilai=p=>{S.siang+=p;S.hariIni+=p;save();hud()};
+function blKuis(n){
+  const i=S.bullyN||0,q=SOAL_BULI[i%SOAL_BULI.length],pil=[q[1],q[2],q[3]].sort(()=>Math.random()-.5);S.bullyN=i+1;save();
+  say(n,"Satu pertanyaan, ya: "+q[0],pil.map(x=>[x,()=>{const ok=x==q[1];if(ok)blNilai(5);
+    say(n,ok?"Betul! "+q[1]+".\n\n+5 nilai kebaikan.":"Belum tepat. Jawaban yang benar: "+q[1]+". Tidak apa-apa, sekarang kamu jadi tahu.",[["Lanjut",()=>_ajakBuli(n)]])}]));
+}
+function blGuru(n,salah){
+  const t="Bu Hj. Ropina lewat dan melihat kejadian tadi.\n\n“Mengejek, mengucilkan, dan tidak memberi teman giliran itu namanya perundungan atau bullying. Korbannya bisa sedih, takut sekolah, dan kehilangan percaya diri. Yang diam saja atau ikut tertawa pun membuat pelaku merasa didukung. Al-Qur’an melarang kita saling mengolok-olok (QS. Al-Hujurat: 11). Yang paling berani adalah menolong.”";
+  if(!salah)return say("Bu Hj. Ropina",t,[["Lanjut",()=>blKuis("Bu Hj. Ropina")]]);
+  say("Bu Hj. Ropina",t,[["Minta maaf kepada "+n,()=>{blNilai(5);S.teman++;save();say(n,"Terima kasih sudah mau minta maaf. Kalau kamu mau, kita main bareng nanti.\n\n+5 nilai kebaikan.",[["Lanjut",()=>blKuis("Bu Hj. Ropina")]])}],["Nanti saja",()=>blKuis("Bu Hj. Ropina")]]);
+}
+function blAkhir(n,tx,p,salah){
+  blNilai(p);if(salah)catat("Perundungan","Jangan ikut mengejek atau mengucilkan teman. Berani menegur, mengajak bergabung, atau melapor ke guru itu perbuatan baik.");
+  say(n,tx+"\n\n"+(p>0?"+":"−")+Math.abs(p)+" nilai kebaikan.",[["Lanjut",()=>blGuru(n,salah)]]);
+}
+function bullyAwal(n){
+  S.bully=hariIni();save();
+  say("Kejadian",`Saat istirahat, kamu mendekati ${n}. Ia berdiri murung, sementara beberapa anak menertawakan sepatunya dan berkata, “Jangan ikut main, kamu payah!”\n\nApa yang kamu lakukan?`,[
+   ["Ikut tertawa",()=>{S.teman=Math.max(0,S.teman-1);blAkhir(n,`${n} menunduk, lalu pergi sendirian. Kamu melihat matanya berkaca-kaca. Tawamu ikut membuatnya merasa makin sendirian.`,-15,1)}],
+   ["Pura-pura tidak lihat",()=>blAkhir(n,`${n} berharap ada yang menolongnya, tapi kamu berlalu. Ia pun menunduk dan pergi. Diam saja tidak menghentikan ejekan.`,-8,1)],
+   ["Menegur dengan tenang",()=>{S.teman++;blAkhir(n,`“Sudah, jangan begitu. Itu tidak lucu.” Anak-anak itu terdiam dan bubar. ${n} menatapmu lega dan berkata, “Terima kasih.”`,15,0)}],
+   ["Mengajak bergabung",()=>{S.teman++;blAkhir(n,`“${n}, ayo ikut aku saja.” Wajah ${n} langsung cerah. Kalian pun main bersama dan ia tersenyum lebar.`,15,0)}],
+   ["Melapor ke guru",()=>blAkhir(n,`Kamu menemui guru piket dan menceritakannya. Anak-anak itu diberi nasihat. Melapor bukan mengadu, tapi berani menolong teman.`,12,0)]]);
+}
+const _ajakBuli=ajak;
+ajak=function(n){
+  const o=(near&&near.nm==n)?near:Object.values(npc).find(x=>x.nm==n),k=Object.keys(npc).find(x=>npc[x]==o);
+  if(o&&/^(m\d+|raka|sinta)$/.test(k||"")&&rehat()&&S.bully!==hariIni())return bullyAwal(n);
+  _ajakBuli(n);
+};
+const srgSantai={baju:mat(0x2d9cdb),celana:mat(0x3b4a6b),hijab:mat(0xe39bb8)};
+let santaiOn=false;
+function srgGanti(){
+  const w=S.ganti===hariIni();if(w===santaiOn)return;santaiOn=w;
+  if(w){const p=srgPeta(me);p.baju.forEach(m=>m.material=srgSantai.baju);p.celana.forEach(m=>m.material=srgSantai.celana);p.hijab.forEach(m=>m.material=srgSantai.hijab);p.kacu.visible=false}
+  else srgPakai(me,S.hari|0,true);
+}
+function bajuSantai(){S.ganti=hariIni();save();srgGanti()}
+const _hudGanti=hud;
+hud=function(){_hudGanti();srgGanti()};
+function gantiPaksa(lanjut){
+  say("Ibu","Nak, kamu belum ganti baju. Seragam sekolah jangan dipakai main atau di rumah, nanti kotor dan cepat rusak. Ganti dulu dengan baju santai, ya.",[["Ganti baju sekarang",()=>{
+    S.siang-=5;S.hariIni-=5;catat("Ganti baju","Sepulang sekolah, segera ganti seragam dengan baju santai lalu simpan seragam dengan rapi supaya tetap bersih untuk besok.");
+    bajuSantai();hud();
+    say("Ibu","Nah, begitu lebih nyaman. Seragamnya digantung rapi supaya bersih untuk besok.\n\n−5 karena baru ganti setelah diingatkan.",[["Lanjut",lanjut]])}]]);
+}
 const _actKls=act;
 act=function(){
   if(!busy&&near&&near.nm&&(near.guruKls||near.fn=="kelasl"||near===npc.g_lab))return klsMenu(near);
   _actKls();
 };
 
+const _atur3=atur;
+atur=function(){
+  _atur3();
+  const q=S.bangku&&SEAT_K.find(z=>z.k==S.bangku);if(!q||q.k=="p")return;
+  const o=npc[q.k[0]=="g"?"m"+q.k.slice(1):EKS[+q.k.slice(1)]];
+  if(o&&o.sit&&o.room=="kelas"){o.position.set(R.kelas.cx,-.25,9.1);o.rotation.y=Math.PI}
+};
+// ===== Sampah: pungut dan buang ke tong yang sesuai (organik, anorganik, kertas) =====
+const TONG_JENIS={organik:{nm:"ORGANIK",w:0x2e9d4f,tu:0x1f7a3d,css:"#2e9d4f"},anorganik:{nm:"ANORGANIK",w:0xf2c21b,tu:0xc79a0b,css:"#d9a90c"},kertas:{nm:"KERTAS",w:0x2d6cdf,tu:0x1f4f9f,css:"#2d6cdf"}};
+const WARNA_TONG={organik:"hijau",anorganik:"kuning",kertas:"biru"};
+const FAKTA_SAMPAH={
+  organik:"Sampah organik berasal dari makhluk hidup dan bisa membusuk, jadi bisa dijadikan kompos.",
+  anorganik:"Plastik, botol, dan kaleng sulit terurai di tanah. Kalau dipilah, bisa didaur ulang.",
+  kertas:"Kertas dan kardus bisa didaur ulang menjadi kertas baru, jadi hemat pohon."};
+const bulat=(r,c,y,g,x=0)=>{const m=new T.Mesh(new T.SphereGeometry(r,8,6),mat(c));m.position.set(x,y,0);g.add(m);return m};
+// [nama, jenis, pembuat bentuk]
+const SAMPAH=[
+ ["Kulit pisang","organik",g=>{box(.9,.12,.4,0xf2d23b,0,.2,0,g).rotation.y=.4;box(.4,.14,.3,0x6b4a2f,.3,.22,.1,g)}],
+ ["Sisa apel","organik",g=>{bulat(.3,0xc0392b,.3,g);bulat(.18,0xf2e6c0,.3,g,.22)}],
+ ["Sisa sayur","organik",g=>{bulat(.28,0x58a84a,.28,g);bulat(.2,0x3d8a3a,.25,g,.3)}],
+ ["Bungkus plastik","anorganik",g=>{box(.8,.1,.55,0xe8e8f0,0,.15,0,g).rotation.y=.3;box(.5,.12,.3,0xe63946,0,.2,0,g)}],
+ ["Botol plastik","anorganik",g=>{cyl(.18,.18,.9,0x4fc3f7,0,.25,0,g).rotation.z=Math.PI/2;cyl(.07,.07,.25,0xffffff,.55,.25,0,g).rotation.z=Math.PI/2}],
+ ["Kaleng bekas","anorganik",g=>{cyl(.25,.25,.5,0x9aa3a8,0,.3,0,g)}],
+ ["Kertas bekas","kertas",g=>{box(.8,.06,.6,0xffffff,0,.15,0,g).rotation.y=.5;bulat(.25,0xf4f4f4,.3,g,.4)}],
+ ["Kardus bekas","kertas",g=>{box(.9,.5,.7,0xb98a4a,0,.3,0,g)}]];
+const sampahIni=[],TONG=[];let bawa=null,tSampah=0;
+const bebasSampah=(x,z,r=.8)=>!walls.some(w=>x+r>w[0]&&x-r<w[1]&&z+r>w[2]&&z-r<w[3]);
+// tiga tong (hijau, kuning, biru) dikelompokkan di beberapa tempat umum
+for(const kandidat of[[[-44,-14],[-56,-14]],[[-31,34],[-30,36]],[[-62,60],[-26,57]],[[26,-19],[28,-19]],[[30,60],[32,60]],[[-46,8.6],[-48,8.6]],[[46,-8.6],[48,-8.6]]]){
+  const[cx,cz]=kandidat.find(([x,z])=>bebasSampah(x,z,1)&&bebasSampah(x-1.6,z,.8)&&bebasSampah(x+1.6,z,.8))||[];
+  if(cx===undefined)continue;
+  ["organik","anorganik","kertas"].forEach((jenis,i)=>{
+    const d=TONG_JENIS[jenis],x=cx+(i-1)*1.6,g=new T.Group();
+    cyl(.55,.45,1.3,d.w,0,.65,0,g);cyl(.62,.62,.15,d.tu,0,1.38,0,g);
+    const s=new T.Sprite(new T.SpriteMaterial({map:tex(256,64,c=>{c.fillStyle=d.css;c.fillRect(4,8,248,48);c.strokeStyle="#fff";c.lineWidth=4;c.strokeRect(4,8,248,48);c.fillStyle="#fff";c.font="bold 32px sans-serif";c.textAlign="center";c.fillText(d.nm,128,45,236)})}));
+    s.scale.set(2.4,.6,1);s.position.y=2.2;g.add(s);g.position.set(x,0,cz);sc.add(g);
+    walls.push([x-.6,x+.6,cz-.6,cz+.6]);TONG.push({g,jenis,x,z:cz});
+  });
+}
+const AREA_SAMPAH=[[-60,-26,-21,-13],[-36,-22,29,35],[-62,-30,53,59],[24,44,-21,-17],[28,52,55,60],[-90,-12,7.8,9.8],[12,90,-9.8,-7.8],[-90,-12,-9.8,-7.8]];
+function munculSampah(){
+  for(let n=0;n<14;n++){
+    const a=AREA_SAMPAH[Math.random()*AREA_SAMPAH.length|0],x=antara(a[0],a[1]),z=antara(a[2],a[3]);
+    if(!bebasSampah(x,z)||sampahIni.some(s=>Math.hypot(s.x-x,s.z-z)<2.5)||TONG.some(b=>Math.hypot(b.x-x,b.z-z)<2))continue;
+    if(room=="kota"&&Math.hypot(me.position.x-x,me.position.z-z)<8)continue;
+    const i=Math.random()*SAMPAH.length|0,d=SAMPAH[i],g=new T.Group();d[2](g);
+    const tanda=new T.Mesh(new T.ConeGeometry(.2,.5,4),new T.MeshBasicMaterial({color:0xffc933}));tanda.rotation.x=Math.PI;tanda.position.y=1.5;g.add(tanda);
+    g.position.set(x,0,z);g.rotation.y=Math.random()*6.28;g.visible=room=="kota";sc.add(g);
+    sampahIni.push({g,tanda,x,z,i,nm:d[0],jenis:d[1]});return;
+  }
+}
+for(let i=0;i<12;i++)munculSampah();
+// sampah yang dibawa muncul di tangan kanan pemain
+const genggam=new T.Group();genggam.position.set(0,-1.05,.2);genggam.scale.setScalar(.55);genggam.visible=false;me.limbs[3].add(genggam);
+const terdekat=(daftar,r)=>{let b=null,m=r;for(const o of daftar){const d=Math.hypot(o.x-me.position.x,o.z-me.position.z);if(d<m){m=d;b=o}}return b};
+const toastS=document.createElement("div");
+toastS.style.cssText="position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(80vw,460px);padding:8px 14px;border-radius:12px;background:#14532de6;color:#fff;font:bold 14px/1.35 sans-serif;text-align:center;z-index:5;pointer-events:none;display:none";
+document.body.appendChild(toastS);
+let tToast=0;
+const toast=t=>{toastS.textContent=t;toastS.style.display="";clearTimeout(tToast);tToast=setTimeout(()=>toastS.style.display="none",3400)};
+const petunjukS=document.createElement("div");
+petunjukS.style.cssText="position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:min(60vw,420px);padding:6px 12px;border-radius:10px;background:#7a4a00e6;color:#fff;font:bold 13px/1.35 sans-serif;text-align:center;z-index:5;pointer-events:none;display:none";
+document.body.appendChild(petunjukS);
+const poinS=p=>{S.siang+=p;S.hariIni+=p;save();hud()};
+function pungut(s){
+  sc.remove(s.g);sampahIni.splice(sampahIni.indexOf(s),1);bawa=s;
+  while(genggam.children.length)genggam.remove(genggam.children[0]);
+  SAMPAH[s.i][2](genggam);genggam.visible=true;
+  toast(`Kamu memungut ${s.nm.toLowerCase()}. Bawa ke tong sampah yang sesuai.`);
+}
+function buangKe(t){
+  const s=bawa;
+  if(t.jenis==s.jenis){
+    bawa=null;genggam.visible=false;S.sampahBenar=(S.sampahBenar||0)+1;poinS(s.salah?2:5);
+    const pesan=kemajuanSampah();
+    if(S.sampahBenar%5==0){poinS(10);pesan.unshift(`Hebat! Sudah ${S.sampahBenar} sampah kamu buang pada tempatnya. Lingkungan jadi bersih dan sehat.\n\n+10 nilai kebaikan.`)}
+    if(pesan.length)return say("Petugas Kebersihan",pesan.join("\n\n"),[["Lanjut",close]]);
+    const m=misiHariIni();
+    return toast(`Benar! ${s.nm} termasuk sampah ${s.jenis}. ${s.salah?"+2":"+5"} nilai kebaikan. Misi ${Math.min(m.n,MISI_TARGET)}/${MISI_TARGET}.`);
+  }
+  const baru=!s.salah;
+  if(baru){s.salah=1;poinS(-5);catat("Salah tong sampah",`${s.nm} adalah sampah ${s.jenis}, bukan ${t.jenis}. Pilah sampah: organik (hijau), anorganik (kuning), kertas (biru).`)}
+  say("Petugas Kebersihan",`Eh, tunggu dulu. ${s.nm} masuk sampah ${s.jenis}, bukan sampah ${t.jenis}.\n\n${FAKTA_SAMPAH[s.jenis]}\n\nCoba buang ke tong ${WARNA_TONG[s.jenis]}.`+(baru?"\n\n−5 nilai kebaikan.":""),[["Coba lagi",close]]);
+}
+const bPungut=tombol("Pungut",()=>{const s=terdekat(sampahIni,2.4);if(s&&!busy&&!A&&!bawa)pungut(s)});
+const bBuang=tombol("Buang",()=>{const t=terdekat(TONG,2.8);if(t&&bawa&&!busy&&!A)buangKe(t)});
+const _actSampah=act;
+act=function(){
+  if(!busy&&!A&&!near&&room=="kota"&&!ride){
+    if(bawa){const t=terdekat(TONG,2.8);if(t)return buangKe(t)}
+    else{const s=terdekat(sampahIni,2.4);if(s)return pungut(s)}
+  }
+  _actSampah();
+};
+const _lifeSampah=life;
+life=function(dt){
+  _lifeSampah(dt);
+  const kota=room=="kota",di=kota&&!A&&!busy&&!ride&&!COVER.on;
+  tSampah+=dt;if(tSampah>22){tSampah=0;if(sampahIni.length<16)munculSampah()}
+  const w=performance.now()/300;
+  for(const s of sampahIni){s.g.visible=kota;s.tanda.position.y=1.5+Math.sin(w+s.x)*.15;s.tanda.rotation.y+=dt*2}
+  for(const b of TONG)b.g.visible=kota;
+  genggam.visible=!!bawa&&!A;
+  const ds=di&&!bawa?terdekat(sampahIni,2.4):null,dtg=di&&bawa?terdekat(TONG,2.8):null;
+  bPungut.style.display=ds?"":"none";if(ds)bPungut.textContent="Pungut "+ds.nm.toLowerCase();
+  bBuang.style.display=dtg?"":"none";if(dtg)bBuang.textContent="Buang ke tong "+WARNA_TONG[dtg.jenis];
+  const tampil=kota&&!busy&&!A&&!COVER.on;
+  petunjukS.style.display=tampil&&bawa?"":"none";
+  if(bawa)petunjukS.textContent=`Membawa: ${bawa.nm}. Cari tong yang sesuai (titik berwarna di peta mini).`;
+  if(busy||A||COVER.on)toastS.style.display="none";
+};
+// peta mini: sampah (oranye) dan tong (hijau, kuning, biru)
+const _minimapSampah=minimap;
+minimap=function(){
+  _minimapSampah();
+  if(room!="kota")return;
+  const P=me.position,k=1.1;
+  for(const b of TONG){const x=75+(b.x-P.x)*k,y=75+(b.z-P.z)*k;if(Math.hypot(x-75,y-75)<68){mg.fillStyle=TONG_JENIS[b.jenis].css;mg.fillRect(x-2.5,y-2.5,5,5)}}
+  for(const s of sampahIni){const x=75+(s.x-P.x)*k,y=75+(s.z-P.z)*k;if(Math.hypot(x-75,y-75)<68){mg.fillStyle="#ff9f1c";mg.beginPath();mg.arc(x,y,2.4,0,7);mg.fill()}}
+};
+// ===== Tahap 2: kebersihan lingkungan, misi harian, lencana, kota makin hijau =====
+const MISI_TARGET=5;
+const bersihS=()=>S.bersih==null?50:S.bersih;
+const misiHariIni=()=>{const k=hariIni();if(!S.misiS||S.misiS.k!=k)S.misiS={k,n:0,ok:false};return S.misiS};
+function kemajuanSampah(){
+  const msg=[],lama=bersihS(),m=misiHariIni();
+  S.bersih=Math.min(100,lama+2);m.n++;
+  if(!m.ok&&m.n>=MISI_TARGET){m.ok=true;S.uang+=3;poinS(10);msg.push(`Misi harian selesai! Kamu sudah memungut dan memilah ${MISI_TARGET} sampah hari ini. Ibu memberi hadiah Rp3.000 dan +10 nilai kebaikan.`)}
+  if(!S.duta&&(S.sampahBenar||0)>=30&&bersihS()>=70){S.duta=true;S.uang+=10;poinS(20);msg.push("🏅 Kamu mendapat lencana Duta Lingkungan! Hadiah Rp10.000 dan +20 nilai kebaikan. Teruslah menjaga kota tetap bersih.")}
+  for(const[batas,t]of[[60,"Kota mulai dihiasi bunga. Lingkungan makin sehat!"],[80,"Pohon-pohon kecil tumbuh di sekitar kota. Kota makin hijau dan asri!"]])if(lama<batas&&bersihS()>=batas)msg.push(t);
+  save();hud();return msg;
+}
+// dekorasi: bunga muncul saat kebersihan 60 ke atas, pohon kecil saat 80 ke atas
+const DEKOR=[];
+{let sd=11;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280,pakai=[],warna=[0xff6b9d,0xffd166,0xffffff,0xc77dff,0xff9f1c];
+ for(let n=0,tot=0;tot<22&&n<600;n++){
+  const a=AREA_SAMPAH[rnd()*AREA_SAMPAH.length|0],x=a[0]+rnd()*(a[1]-a[0]),z=a[2]+rnd()*(a[3]-a[2]);
+  if(!bebasSampah(x,z,1.6)||TONG.some(b=>Math.hypot(b.x-x,b.z-z)<2.5)||pakai.some(p=>Math.hypot(p[0]-x,p[1]-z)<3.5))continue;
+  pakai.push([x,z]);
+  const tier=tot<10?1:2,g=new T.Group();
+  if(tier==1){
+    box(1.6,.25,.9,0x6b4a2f,0,.12,0,g);
+    for(let k=0;k<6;k++){const f=bulat(.16,warna[k%5],.4,g,-.65+k*.26);f.position.z=(k%2?.2:-.2)}
+  }else{
+    cyl(.15,.2,1.6,0x6b4a2f,0,.8,0,g);
+    const c=new T.Mesh(new T.IcosahedronGeometry(.9,0),mat(0x2f9a4a));c.position.y=2.1;c.castShadow=true;g.add(c);
+  }
+  g.position.set(x,0,z);g.visible=false;sc.add(g);DEKOR.push({g,tier});tot++;
+ }
+}
+const barB=document.createElement("div");
+barB.style.cssText="position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(clamp(90px,24vh,150px) + 48px + env(safe-area-inset-top,0px));min-width:150px;height:18px;border:2px solid #fff;border-radius:11px;background:#0008;overflow:hidden;z-index:5;pointer-events:none;font:bold 11px/18px sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000;padding:0 6px";
+barB.innerHTML='<i style="position:absolute;left:0;top:0;bottom:0"></i><span style="position:relative"></span>';document.body.appendChild(barB);
+const _lifeS2=life;
+life=function(dt){
+  _lifeS2(dt);
+  const kota=room=="kota",b=bersihS(),m=misiHariIni(),main=!COVER.on&&!A,bar=barB.firstChild;
+  barB.style.display=main?"":"none";
+  bar.style.width=b+"%";bar.style.background=b>=70?"#2ea84f66":b>=40?"#e0a21b66":"#d63a3a66";
+  barB.lastChild.textContent=`${S.duta?"🏅 ":""}Bersih ${Math.round(b)}% · Misi ${Math.min(m.n,MISI_TARGET)}/${MISI_TARGET}${m.ok?" ✓":""}`;
+  for(const d of DEKOR)d.g.visible=kota&&b>=(d.tier==1?60:80);
+};
+// sampah yang dibiarkan menumpuk menurunkan kebersihan tiap malam
+const _tidurS2=tidur;
+tidur=function(){const turun=2+sampahIni.length*.5;S.bersih=Math.max(0,bersihS()-turun);save();_tidurS2()};
+// rapor dan daftar kewajiban ikut menampilkan kebersihan, misi, dan lencana
+const _raporS=rapor;
+rapor=function(j,o){_raporS(j,o);$("text").textContent+=`\nKebersihan lingkungan: ${Math.round(bersihS())}/100\nSampah dibuang benar: ${S.sampahBenar||0}\nLencana: ${S.duta?"Duta Lingkungan":"-"}`};
+const _dwS=daftarWajib;
+daftarWajib=function(){_dwS();const m=misiHariIni();$("text").textContent+=`\n${m.ok?"✅":"⬜"} Misi sampah: pungut dan pilah ${MISI_TARGET} sampah (${Math.min(m.n,MISI_TARGET)}/${MISI_TARGET})\nSampah yang dibiarkan menumpuk menurunkan kebersihan lingkungan tiap malam.`};
+// ===== Tahap 3 dan 4: konsekuensi sampah dan Bank Sampah =====
+const stSel=i=>(S.selokan&&S.selokan[i])||0;
+const SELOKAN=[];
+for(const[x,z]of[[-50,7.6],[-18,7.6],[22,-7.6],[52,-7.6],[-40,-13.5],[-48,58]]){
+  if(!bebasSampah(x,z,1.2))continue;
+  const g=new T.Group(),tumpuk=new T.Group();
+  box(1.3,.08,.6,0x2b2f33,0,.14,0,g);for(let k=-2;k<=2;k++)box(.05,.09,.5,0x555b61,k*.22,.15,0,g);
+  [0x6b4a2f,0xe8e8f0,0x4fc3f7].forEach((c,k)=>box(.4,.2,.3,c,-.4+k*.4,.3,0,tumpuk));tumpuk.visible=false;g.add(tumpuk);
+  const air=new T.Mesh(new T.CircleGeometry(4.5,24),new T.MeshBasicMaterial({color:0x3a8fd0,transparent:true,opacity:.55,depthWrite:false}));
+  air.rotation.x=-Math.PI/2;air.position.y=.2;air.visible=false;g.add(air);
+  g.position.set(x,0,z);g.visible=false;sc.add(g);SELOKAN.push({g,tumpuk,air,x,z,tahu:false});
+}
+// lalat di sekitar sampah yang dibuang sembarangan
+function buatLalat(s){const g=new T.Group();for(let k=0;k<4;k++)g.add(new T.Mesh(new T.BoxGeometry(.08,.08,.08),mat(0x111111)));sc.add(g);s.lalat=g}
+const _pungutS3=pungut;
+pungut=function(s){if(s.lalat){sc.remove(s.lalat);s.lalat=null}s.sembarang=false;_pungutS3(s)};
+function buangSembarangan(){
+  const s=bawa;if(!s||busy||A)return;
+  say("Kamu",`Tong sampah masih jauh dan tanganmu pegal. Buang ${s.nm.toLowerCase()} di sini saja?`,[
+    ["Ya, buang di sini",()=>{
+      const P=me.position,r=me.rotation.y;let x=P.x+Math.sin(r)*1.3,z=P.z+Math.cos(r)*1.3;
+      if(!bebasSampah(x,z,.3)){x=P.x;z=P.z}
+      bawa=null;genggam.visible=false;
+      s.x=x;s.z=z;s.sembarang=true;s.g.position.set(x,0,z);sc.add(s.g);sampahIni.push(s);buatLalat(s);
+      S.sembarangN=(S.sembarangN||0)+1;S.bersih=Math.max(0,bersihS()-4);poinS(-10);
+      catat("Buang sampah sembarangan","Sampah yang dibuang sembarangan menyumbat selokan, mengundang lalat dan tikus, lalu membuat banjir dan penyakit. Buanglah pada tempatnya.");
+      say("Pak RT",`Heh, Nak! Jangan buang sampah sembarangan. Sampah itu bisa menyumbat selokan sampai banjir, dan jadi tempat lalat serta tikus. Penyakit pun gampang datang.\n\n−10 nilai kebaikan, kebersihan lingkungan turun.`,[
+        ["Maaf, Pak. Saya pungut lagi",()=>{close();pungut(s);s.salah=1;poinS(5);toast("Mengakui kesalahan itu baik. +5 nilai kebaikan. Sekarang cari tong yang sesuai.")}],
+        ["Biarkan saja",()=>{poinS(-5);S.bersih=Math.max(0,bersihS()-3);save();say("Pak RT","Kamu pergi begitu saja. Tak lama, lalat mulai berdatangan ke tumpukan sampah itu.\n\n−5 nilai kebaikan.",[["Lanjut",close]])}]]);
+    }],
+    ["Tidak, cari tong dulu",close]]);
+}
+function bersihkanSelokan(i){
+  const d=SELOKAN[i],st=stSel(i);
+  if(S.en<10)return say("Info","Kamu terlalu lelah. Makan dan istirahat dulu.",[["Lanjut",close]]);
+  S.selokan[i]=0;d.tahu=false;S.en=Math.max(0,S.en-10);S.menit=Math.min(1320,S.menit+10);S.bersih=Math.min(100,bersihS()+3);poinS(10);
+  say("Kamu",`Kamu menyendok sampah dari selokan sampai air mengalir lancar lagi${st==2?" dan genangan banjir pun surut":""}. Gotong royong menjaga lingkungan itu mulia.\n\n+10 nilai kebaikan, tenaga −10.`,[["Lanjut",close]]);
+}
+// tiap malam: sampah yang menumpuk dekat selokan menyumbatnya, hujan membuat selokan tersumbat jadi banjir
+function malamSampah(){
+  S.selokan=S.selokan||[];
+  const hujan=Math.random()<.4,proyeksi=Math.max(0,bersihS()-(2+sampahIni.length*.5)),pesan=[];let baru=0,banjirBaru=0,lancar=0;
+  SELOKAN.forEach((d,i)=>{
+    let st=S.selokan[i]||0;
+    if(st==0&&sampahIni.filter(s=>Math.hypot(s.x-d.x,s.z-d.z)<6).length>=2){st=1;baru++}
+    if(st==1&&hujan){st=2;banjirBaru++}
+    if(st==0)lancar++;
+    S.selokan[i]=st;
+  });
+  const banjir=S.selokan.filter(v=>v==2).length;
+  if(baru)pesan.push(`Sampah yang menumpuk menyumbat ${baru} selokan di kota.`);
+  if(hujan&&banjirBaru)pesan.push(`Semalam hujan deras. ${banjirBaru} jalan tergenang banjir kecil karena selokannya tersumbat. Cari selokan itu di peta mini dan bersihkan.`);
+  else if(hujan&&!banjir)pesan.push("Semalam hujan deras, tetapi air mengalir lancar karena selokan bersih. Alhamdulillah.");
+  if(proyeksi<25||banjir>=2)S.sakitBesok=true;
+  S.pagiPesan=pesan;save();
+}
+const _tidurS3=tidur;
+tidur=function(){malamSampah();_tidurS3()};
+const _langkahS3=langkah;
+langkah=function(){
+  if(S.rutin==0&&((S.pagiPesan&&S.pagiPesan.length)||S.sakitBesok)){
+    const t=[...(S.pagiPesan||[])];
+    if(S.sakitBesok){t.push("Kamu bangun dengan badan meriang, batuk, dan lemas. Lingkungan yang kotor mudah mendatangkan kuman dan penyakit. Tenagamu hanya 60%.");S.en=60}
+    S.pagiPesan=[];S.sakitBesok=false;save();hud();
+    return say("Kabar pagi",t.join("\n\n"),[["Lanjut",()=>_langkahS3()]]);
+  }
+  _langkahS3();
+};
+// kantin kotor: lalat, tikus, sakit perut
+const lalatK=new T.Group();for(let k=0;k<8;k++)lalatK.add(new T.Mesh(new T.BoxGeometry(.08,.08,.08),mat(0x111111)));lalatK.visible=false;sc.add(lalatK);
+const tikusK=new T.Group();box(.5,.3,.9,0x777777,0,.25,0,tikusK);box(.3,.25,.3,0x777777,0,.3,.6,tikusK);box(.1,.1,.7,0xd9a0a0,0,.2,-.8,tikusK);tikusK.visible=false;sc.add(tikusK);
+const _eatS=eat;
+eat=function(h){
+  if(S.uang>=h&&bersihS()<30&&Math.random()<.5){S.uang-=h;S.en=Math.min(S.en,50);save();hud();return say("Bu Eni","Aduh, makananmu tadi dihinggapi lalat. Perutmu mulas dan tenagamu turun. Kantin jadi kotor kalau sampah di sekitarnya menumpuk.\n\nBantu bersihkan lingkungan dulu, ya.",[["Lanjut",close]])}
+  _eatS(h);
+};
+// ----- Tahap 4: karung dan Bank Sampah -----
+const HARGA_SAMPAH={"Bungkus plastik":1,"Botol plastik":1,"Kaleng bekas":2,"Kertas bekas":1,"Kardus bekas":2};
+const KARUNG_MAKS=12;
+const karung=()=>S.karung||(S.karung={});
+const isiKarung=()=>Object.values(karung()).reduce((a,b)=>a+b,0);
+const nilaiKarung=()=>Object.entries(karung()).reduce((a,[n,c])=>a+(HARGA_SAMPAH[n]||0)*c,0);
+function simpanKarung(){
+  const s=bawa;if(!s||s.jenis=="organik"||busy||A)return;
+  if(isiKarung()>=KARUNG_MAKS)return toast("Karungmu penuh. Setor dulu ke Bank Sampah (lihat Peta).");
+  bawa=null;genggam.visible=false;karung()[s.nm]=(karung()[s.nm]||0)+1;
+  S.sampahBenar=(S.sampahBenar||0)+1;poinS(s.salah?2:5);
+  const pesan=kemajuanSampah();
+  if(S.sampahBenar%5==0){poinS(10);pesan.unshift(`Hebat! Sudah ${S.sampahBenar} sampah kamu buang pada tempatnya. Lingkungan jadi bersih dan sehat.\n\n+10 nilai kebaikan.`)}
+  save();
+  if(pesan.length)return say("Petugas Kebersihan",pesan.join("\n\n"),[["Lanjut",close]]);
+  toast(`${s.nm} disimpan di karung untuk dijual ke Bank Sampah. Karung ${isiKarung()}/${KARUNG_MAKS}.`);
+}
+const BSR=makeRoom("banksampah","Bank Sampah",50,22,16,"#d9d2c2",0xe4f0e2);
+{const[x,z]=[[75,22],[92,24],[-20,48],[75,-42]].find(([x,z])=>!walls.some(w=>x+9>w[0]&&x-9<w[1]&&z+9>w[2]&&z-9<w[3]))||[75,22];
+ building(x,z,14,12,6,0x5fa86b,"BANK SAMPAH",-1);link("banksampah",x,z-7.5,-1)}
+solid(BSR,-2.6,6,1.2,1.3,0x8b5a2b);
+[["organik",-7],["anorganik",-5.6],["kertas",-4.2]].forEach(([j,dx])=>{const d=TONG_JENIS[j];cyl(.55,.45,1.3,d.w,BSR+dx,.65,-6.4);cyl(.62,.62,.15,d.tu,BSR+dx,1.38,-6.4)});
+box(2.2,.3,1.4,0xbdbdbd,BSR+5,.15,-6.2);box(.6,1.1,.3,0x555555,BSR+5,.85,-6.4);
+const bsP=add("bsampah","Petugas Bank Sampah",BSR,-4.4,0x2e9d4f,0x333a44,0,true,"banksampah",null);bsP.r=4;
+const DAUR=["Botol plastik bisa dilebur lalu dibuat jadi kain, pot, atau mainan baru.","Kertas bekas dibubur dan dicetak jadi kertas baru, jadi pohon tidak banyak ditebang.","Kaleng bekas bisa dilebur berkali-kali tanpa rusak.","Sampah organik bisa diolah jadi kompos untuk menyuburkan tanaman."];
+function menuBankSampah(info){
+  const k=karung(),n=isiKarung(),total=nilaiKarung(),op=[];
+  const rinci=Object.entries(k).filter(([,c])=>c).map(([nm,c])=>`${nm} ×${c}`).join(", ")||"kosong";
+  if(n)op.push([`Setor semua sampah (Rp${total}.000)`,()=>{S.uang+=total;S.setorSampah=(S.setorSampah||0)+n;S.karung={};S.bersih=Math.min(100,bersihS()+2);poinS(10);menuBankSampah(`Terima kasih! ${n} sampah akan didaur ulang. Kamu mendapat Rp${total}.000 dan +10 nilai kebaikan.`)}]);
+  op.push(["Lihat daftar harga",()=>say("Daftar harga",Object.entries(HARGA_SAMPAH).map(([nm,h])=>`${nm}: Rp${h}.000`).join("\n")+"\nSampah organik tidak dijual, tetapi dibuang ke tong hijau atau dijadikan kompos.",[["Kembali",()=>menuBankSampah()]])]);
+  op.push(["Tanya soal daur ulang",()=>say("Petugas Bank Sampah",DAUR[Math.random()*DAUR.length|0],[["Kembali",()=>menuBankSampah()]])]);
+  op.push(["Selesai",close]);
+  say("Petugas Bank Sampah",(info?info+"\n\n":"")+`Selamat datang di Bank Sampah. Sampah anorganik dan kertas yang sudah dipilah bisa ditukar dengan uang.\nIsi karungmu: ${rinci}.`,op);
+}
+const _actBank2=act;
+act=function(){if(!busy&&near&&near===npc.bsampah)return menuBankSampah();_actBank2()};
+// ----- tombol, HUD, dan siklus hidup -----
+const bSembarang=tombol("Buang sembarangan",buangSembarangan);
+const bKarung=tombol("Simpan di karung",simpanKarung);
+const bBersih=tombol("Bersihkan selokan",()=>{if(busy||A)return;const i=SELOKAN.findIndex((d,j)=>stSel(j)>0&&Math.hypot(me.position.x-d.x,me.position.z-d.z)<3.2);if(i>=0)bersihkanSelokan(i)});
+const barK=document.createElement("div");
+barK.style.cssText="position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(clamp(90px,24vh,150px) + 70px + env(safe-area-inset-top,0px));min-width:150px;height:18px;border:2px solid #fff;border-radius:11px;background:#5a3d1fcc;z-index:5;pointer-events:none;font:bold 11px/14px sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000;padding:0 6px;display:none";
+document.body.appendChild(barK);
+let prevP=null,dikantin=false;
+const _lifeS3=life;
+life=function(dt){
+  _lifeS3(dt);
+  const P=me.position,kota=room=="kota",di=kota&&!A&&!busy&&!ride&&!COVER.on,w=performance.now()/300;
+  for(const s of sampahIni)if(s.lalat){s.lalat.visible=kota;s.lalat.children.forEach((m,k)=>{const a=w*3+k*1.6,r=.5+.25*Math.sin(w*2+k);m.position.set(s.x+Math.cos(a)*r,.7+.3*Math.sin(w*4+k),s.z+Math.sin(a)*r)})}
+  SELOKAN.forEach((d,i)=>{const st=stSel(i);d.g.visible=kota;d.tumpuk.visible=st>=1;d.air.visible=st==2});
+  // genangan banjir: jalan melambat dan tenaga terkuras
+  if(kota&&!A&&!busy){
+    const g=SELOKAN.find((d,i)=>stSel(i)==2&&Math.hypot(P.x-d.x,P.z-d.z)<4.2);
+    if(g&&prevP){
+      const dx=P.x-prevP.x,dz=P.z-prevP.z;
+      if(Math.hypot(dx,dz)>1e-4){P.x=prevP.x+dx*.5;P.z=prevP.z+dz*.5;S.en=Math.max(0,S.en-dt*.3)}
+      if(!g.tahu){g.tahu=true;toast("Jalan tergenang banjir kecil karena selokan tersumbat. Jalan jadi lambat. Cari selokannya dan bersihkan.")}
+    }
+    prevP={x:P.x,z:P.z};
+  }else prevP=null;
+  const dd=di?SELOKAN.findIndex((d,i)=>stSel(i)>0&&Math.hypot(P.x-d.x,P.z-d.z)<3.2):-1;
+  bBersih.style.display=dd>=0?"":"none";
+  bSembarang.style.display=di&&bawa?"":"none";
+  bKarung.style.display=di&&bawa&&bawa.jenis!="organik"?"":"none";
+  if(bawa&&bawa.jenis!="organik")petunjukS.textContent+=" Bisa juga disimpan di karung untuk dijual ke Bank Sampah.";
+  const n=isiKarung();barK.style.display=n&&!COVER.on&&!A?"":"none";barK.textContent=`Karung ${n}/${KARUNG_MAKS} · Rp${nilaiKarung()}.000`;
+  // kantin kotor
+  const kn=room=="kantin",b0=bersihS(),cx=R.kantin.cx;
+  lalatK.visible=kn&&b0<40;tikusK.visible=kn&&b0<25;
+  if(lalatK.visible)lalatK.children.forEach((m,k)=>{const a=w*2+k*.8;m.position.set(cx+Math.cos(a)*(2+k*.4),2+.5*Math.sin(w*3+k),-4+Math.sin(a)*(1.5+k*.2))});
+  if(tikusK.visible){const u=(performance.now()/2500)%2,f=u<1?u:2-u;tikusK.position.set(cx-7+f*14,0,5);tikusK.rotation.y=u<1?Math.PI/2:-Math.PI/2}
+  if(kn&&!dikantin&&b0<40&&!COVER.on)toast("Banyak lalat di kantin. Lingkungan yang kotor mengundang lalat dan tikus, dan bisa membuat sakit perut.");
+  dikantin=kn;
+};
+// peta mini: selokan tersumbat (cokelat) dan banjir (biru)
+const _minimapS3=minimap;
+minimap=function(){
+  _minimapS3();
+  if(room!="kota")return;
+  const P=me.position,k=1.1;
+  SELOKAN.forEach((d,i)=>{
+    const st=stSel(i);if(!st)return;
+    const x=75+(d.x-P.x)*k,y=75+(d.z-P.z)*k;if(Math.hypot(x-75,y-75)>68)return;
+    if(st==2){mg.fillStyle="#3a8fd088";mg.beginPath();mg.arc(x,y,5*k,0,7);mg.fill()}
+    mg.fillStyle=st==2?"#1d5fa3":"#8b5a2b";mg.beginPath();mg.arc(x,y,3,0,7);mg.fill();
+  });
+};
+const _rapor3=rapor;
+rapor=function(j,o){_rapor3(j,o);$("text").textContent+=`\nDisetor ke Bank Sampah: ${S.setorSampah||0} sampah\nSampah dibuang sembarangan: ${S.sembarangN||0} kali`};
+// ===== Piket kelas 5 B: tiap hari ada kelompok piket, dikerjakan sepulang sekolah =====
+const kunciPiket=()=>[S.sem,S.minggu,S.hari].join("-");
+const idxSaya=()=>Math.max(0,SISWA.findIndex(([n])=>n==S.nama));
+const hariPiketSaya=()=>idxSaya()%6;
+const temanPiket=()=>SISWA.map(x=>x[0]).filter((n,i)=>i%6==hariPiketSaya()&&n!=S.nama);
+const piketHariIni=()=>S.hari==hariPiketSaya();
+const bolosHariIni=()=>{const f=J[S.hari].find(b=>b.k!="up"),a=f&&S.nilai[f.k];return !!a&&a.length>0&&a[a.length-1]===0};
+const piketBerjalan=()=>!!S.piket&&S.piket.k==kunciPiket()&&S.piketOk!=kunciPiket();
+const piketS=()=>{const k=kunciPiket();if(!S.piket||S.piket.k!=k)S.piket={k,done:[]};return S.piket};
+const TUGAS_PIKET=[["sapu","Menyapu lantai"],["papan","Menghapus papan tulis"],["bangku","Merapikan bangku dan meja"],["sampah","Memilah sampah kelas"]];
+// sampah di lantai kelas dan tiga tong di pojok belakang
+const KLSK=R.kelas.cx,kotorKelas=new T.Group();
+[[-6,0],[-1,-2],[3,3],[7,-1],[-3,5.5],[5,6.5],[0,-6]].forEach(([dx,dz],i)=>{const g=new T.Group();SAMPAH[i%SAMPAH.length][2](g);g.position.set(KLSK+dx,0,dz);g.rotation.y=i*1.7;kotorKelas.add(g)});
+kotorKelas.visible=false;sc.add(kotorKelas);
+[["organik",7],["anorganik",8.4],["kertas",9.8]].forEach(([j,dx])=>{const d=TONG_JENIS[j];cyl(.45,.38,1.1,d.w,KLSK+dx,.55,-9.6);cyl(.5,.5,.12,d.tu,KLSK+dx,1.16,-9.6)});
+function mulaiPiket(){
+  const kawan=temanPiket().join(" dan ");
+  say("Pak Irfan",`Anak-anak, jangan langsung pulang. Hari ${HARI[S.hari]} jadwal piket kelas 5 B: ${kawan} dan kamu. Kebersihan kelas itu tanggung jawab bersama.`,[
+    ["Siap, saya piket",()=>menuPiket()],
+    ["Pura-pura lupa, langsung pulang",()=>kaburPiket(false)]]);
+}
+function menuPiket(info){
+  const p=piketS(),sisa=TUGAS_PIKET.filter(([id])=>!p.done.includes(id));
+  if(!sisa.length)return selesaiPiket();
+  say("Piket kelas 5 B",(info?info+"\n\n":"")+`Tugas piket hari ini: ${p.done.length} dari ${TUGAS_PIKET.length} selesai. Pilih tugas yang mau dikerjakan.`,[
+    ...sisa.map(([id,l])=>[l,()=>kerjaPiket(id)]),
+    ["Pulang sekarang, belum selesai",()=>kaburPiket(true)]]);
+}
+function kerjaPiket(id){
+  const p=piketS(),teks={sapu:"Lantai bersih dari sampah dan debu.",papan:"Papan tulis bersih dan siap dipakai besok.",bangku:"Bangku dan meja berjajar rapi."};
+  const selesai=t=>{p.done.push(id);S.en=Math.max(0,S.en-4);S.menit=Math.min(1320,S.menit+8);save();hud();menuPiket(t)};
+  if(id=="sampah")return piketSampah(selesai);
+  adegan(id=="sapu"?sapuKelas:id=="papan"?hapusPapan:rapikanBangku,()=>selesai(teks[id]));
+}
+function piketSampah(selesai){
+  const soal=acak(SAMPAH).slice(0,3);let benar=0;
+  const tanya=i=>{
+    if(i>=soal.length){S.bersih=Math.min(100,bersihS()+2);poinS(benar*5);return selesai(`Sampah kelas sudah dipilah dan dibuang ke tong di pojok kelas. ${benar} dari ${soal.length} benar (+${benar*5} nilai kebaikan).`)}
+    const[nm,jenis]=soal[i];
+    say("Piket kelas 5 B",`Ada ${nm.toLowerCase()} di kolong meja. Dibuang ke tong yang mana?`,
+      Object.keys(TONG_JENIS).map(j=>[`Tong ${WARNA_TONG[j]} (${j})`,()=>{
+        const ok=j==jenis;if(ok)benar++;
+        say("Piket kelas 5 B",ok?`Betul! ${nm} termasuk sampah ${jenis}.`:`Belum tepat. ${nm} termasuk sampah ${jenis}. ${FAKTA_SAMPAH[jenis]}`,[["Lanjut",()=>tanya(i+1)]])}]));
+  };
+  tanya(0);
+}
+function selesaiPiket(){
+  S.piketOk=kunciPiket();S.piketN=(S.piketN||0)+1;S.bersih=Math.min(100,bersihS()+4);S.teman=(S.teman||0)+1;poinS(15);save();
+  say("Pak Irfan",`Alhamdulillah, kelas 5 B bersih dan rapi. Terima kasih ya, ${S.nama||"Nak"} dan teman-teman piket. Kebersihan sebagian dari iman.\n\n+15 nilai kebaikan, kebersihan lingkungan +4.`,[["Pulang, Pak",()=>{close();pulang()}]]);
+}
+function kaburPiket(sebagian){
+  const sisa=TUGAS_PIKET.length-piketS().done.length,pot=sebagian?-3*sisa:-10;
+  S.piketOk=kunciPiket();S.bersih=Math.max(0,bersihS()-2);poinS(pot);
+  catat("Tidak piket","Piket itu tanggung jawab bersama. Kalau kamu pergi, teman-temanmu yang harus membersihkan kelas. Lain kali selesaikan tugasmu dulu.");
+  say("Pak Irfan",(sebagian?`Piketmu belum selesai, ${sisa} tugas ditinggalkan. Teman-temanmu terpaksa mengerjakannya. Lain kali selesaikan dulu, ya.`:"Kamu pergi tanpa piket, padahal giliranmu. Teman-temanmu harus bekerja sendiri. Itu tidak adil.")+`\n\n−${-pot} nilai kebaikan.`,[["Maaf, Pak",()=>{close();pulang()}]]);
+}
+// animasi tiap tugas piket
+async function sapuKelas(){
+  const K=R.kelas.cx;if(room!="kelas")pindah("kelas",K,3);
+  kamDekat(3,6,8);ket("Menyapu lantai kelas");
+  kotak(.07,1.9,.07,0x8b5a2b,0,-.9,.25,me.limbs[3]);kotak(.55,.22,.25,0xd9b24a,0,-1.85,.25,me.limbs[3]);
+  for(const[x,z]of[[K-4.8,6],[K-4.8,-6],[K,-6],[K,6],[K+4.8,6],[K+4.8,-6]]){
+    await jalan(x,z,4);kamDekat(3,6,8);
+    await pose({b:.45,al:-.8,ar:-1.2},.15);await pose({b:.5,al:-.8,ar:-.9},.15);
+  }
+  kotorKelas.visible=false;tulisan("Bersih! ✨",me.position.x,4.6,me.position.z,"#7dffa0");await tunggu(1);await pose({},.3);
+}
+async function hapusPapan(){
+  const K=R.kelas.cx;if(room!="kelas")pindah("kelas",K,3);
+  kamera([K+4,6,-1],[K,2.5,-9]);ket("Menghapus papan tulis");
+  await jalan(K-3,-9.2,5);me.rotation.y=Math.PI;
+  kotak(.5,.12,.25,0xdddddd,0,-1.05,.2,me.limbs[3]);
+  const p=me.position;
+  for(let i=0;i<5;i++){
+    const x0=p.x,x1=K+(i%2?-3:3);
+    await pose({ar:-2.6,al:-.4},.25);
+    await tween(.7,k=>{p.x=x0+(x1-x0)*k;P0.ar=-2.6+Math.sin(k*25)*.3});
+  }
+  tulisan("Bersih! ✨",p.x,4.6,p.z,"#7dffa0");await tunggu(1);await pose({},.3);
+}
+async function rapikanBangku(){
+  const K=R.kelas.cx;if(room!="kelas")pindah("kelas",K,3);
+  kamDekat(3,6,8);ket("Merapikan bangku dan meja");
+  for(const[x,z]of[[K-4.8,4],[K-4.8,0],[K,0],[K+4.8,0],[K+4.8,4],[K,6]]){
+    await jalan(x,z,4);kamDekat(3,6,8);
+    await pose({b:.7,al:-1.4,ar:-1.4},.3);await tunggu(.25);await pose({b:.3,al:-1,ar:-1},.2);
+  }
+  await pose({},.3);tulisan("Rapi! ✨",me.position.x,4.6,me.position.z,"#7dffa0");await tunggu(1);
+}
+// teman satu kelompok piket ikut bekerja di kelas, murid lain sudah pulang
+let piketTampil=false,piketHelper=[],disembunyi=[];
+function piketOn(){
+  piketTampil=true;const K=R.kelas.cx;
+  disembunyi=Object.values(npc).filter(o=>o.room=="kelas"&&o.sit);
+  piketHelper=temanPiket().map(n=>{const g=(SISWA.find(x=>x[0]==n)||[])[1],o=human(W,G,n,g?W:0,!g);o.scale.setScalar(.75);o.position.set(K,0,0);srgPakai(o,S.hari|0,true);return o});
+  Object.assign(npc.guru,{room:"kelas",path:[[K-4,-7.5],[K+5,-7.5]],i:0,akt:undefined,arah:undefined});npc.guru.position.set(K,0,-7.5);
+}
+function piketOff(){
+  piketTampil=false;for(const o of piketHelper)sc.remove(o);piketHelper=[];
+  for(const o of disembunyi)o.visible=true;disembunyi=[];atur();
+}
+const _lifeP=life;
+life=function(dt){
+  _lifeP(dt);
+  const aktif=piketBerjalan()&&room=="kelas",t=performance.now()/1000,K=R.kelas.cx;
+  if(aktif&&!piketTampil)piketOn();else if(!piketBerjalan()&&piketTampil)piketOff();
+  kotorKelas.visible=aktif&&!(S.piket.done||[]).includes("sapu");
+  if(piketTampil){
+    for(const o of disembunyi)o.visible=false;
+    piketHelper.forEach((o,i)=>{
+      o.visible=room=="kelas";
+      o.position.set(K+(i?4.8:-4.8),0,-3+Math.sin(t*.5+i*2)*7);o.rotation.y=Math.cos(t*.5+i*2)>0?0:Math.PI;
+      o.limbs[2].rotation.x=-.9+Math.sin(t*6+i)*.3;o.limbs[3].rotation.x=-.9-Math.sin(t*6+i)*.3;
+      o.limbs[0].rotation.x=Math.sin(t*4+i)*.4;o.limbs[1].rotation.x=-Math.sin(t*4+i)*.4;
+    });
+  }
+};
+// piket muncul setelah pelajaran terakhir, sebelum pulang
+const _pulangP=pulang;
+pulang=function(ulang){
+  if(S.pulang==0&&S.rutin>=5&&!blok()&&piketHariIni()&&S.piketOk!=kunciPiket()&&!bolosHariIni()&&!A)return mulaiPiket();
+  _pulangP(ulang);
+};
+const _tkP=tugasKini;
+tugasKini=function(){
+  if(S.rutin>=5&&!blok()&&S.pulang==0&&piketHariIni()&&S.piketOk!=kunciPiket()&&!bolosHariIni())return["Piket kelas 5 B: temui Pak Irfan",1];
+  return _tkP();
+};
+// jadwal, daftar kewajiban, dan rapor ikut menampilkan piket
+const _jadwalP=jadwal;
+jadwal=function(){_jadwalP();$("text").textContent+=`\nPiket kelas 5 B: hari ${HARI[hariPiketSaya()]} sepulang sekolah, bersama ${temanPiket().join(" dan ")}${piketHariIni()?" (hari ini)":""}`};
+const _dwP=daftarWajib;
+daftarWajib=function(){_dwP();if(piketHariIni())$("text").textContent+=`\n${S.piketOk==kunciPiket()?"✅":"⬜"} Piket kelas 5 B sepulang sekolah`};
+const _raporP=rapor;
+rapor=function(j,o){_raporP(j,o);$("text").textContent+=`\nPiket kelas: ${S.piketN||0} kali`};
+// ===== Piket sepulang sekolah di semua kelas: murid piket menyapu, menghapus papan, merapikan bangku, membuang sampah =====
+// Kelas 5 B (kelas) dan kelas lain (4 B, 5 A, 1 A sampai 6 B). Kelompok piket berganti tiap hari. Murid lain sudah pulang.
+const PKT_AKHIR=840; // piket berlangsung sampai pukul 14.00
+const PKT_PERAN=["sapu","papan","bangku","sampah"];
+const PKT_SAMPAH=[[-5,2.4],[-6,-1.5],[3,-1.5],[-1,2.4],[7,2.4],[-6,6.4],[3,6.4],[2,-6.2],[-8,-6.2]];
+// jalur (relatif terhadap pusat kelas): titik, kecepatan, lama berhenti di tiap titik
+const PKT_JALUR={
+ sapu:{v:1.6,pts:[[-9,-6.2],[9,-6.2],[9,-1.5],[-9,-1.5],[-9,2.4],[9,2.4],[9,6.4],[-9,6.4]],dw:[]},
+ bangku:{v:2,pts:[[-7.2,-1.6],[-2.4,-1.6],[2.4,-1.6],[7.2,-1.6],[7.2,2.4],[2.4,2.4],[-2.4,2.4],[-7.2,2.4]],dw:[2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4]},
+ sampah:{v:2.1,pts:[[-5,2.4],[9,2.4],[9,-6.2],[8.4,-8.4],[9,-6.2],[9,6.4],[3,6.4],[9,6.4],[9,-6.2],[8.4,-8.4],[9,-6.2],[9,2.4]],dw:[1.8,0,0,2,0,0,1.8,0,0,2,0,0]}
+};
+for(const k in PKT_JALUR){const J=PKT_JALUR[k],n=J.pts.length;
+  J.seg=J.pts.map((a,i)=>{const b=J.pts[(i+1)%n];return{T1:Math.hypot(b[0]-a[0],b[1]-a[1])/J.v,d:J.dw[i]||0}});
+  J.tot=J.seg.reduce((s,q)=>s+q.T1+q.d,0)}
+function pktJejak(J,K,t){
+  const n=J.pts.length;let u=((t%J.tot)+J.tot)%J.tot;
+  for(let i=0;i<n;i++){
+    const q=J.seg[i],a=J.pts[i],b=J.pts[(i+1)%n];
+    if(u<q.d)return{x:K+a[0],z:a[1],ry:null,jalan:false,i,p:u/q.d};
+    u-=q.d;
+    if(u<q.T1){const f=u/q.T1;return{x:K+a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,ry:Math.atan2(b[0]-a[0],b[1]-a[1]),jalan:true,i,p:f}}
+    u-=q.T1}
+  return{x:K+J.pts[0][0],z:J.pts[0][1],ry:null,jalan:false,i:0,p:0};
+}
+const PKT=[];
+function pktSiapkan(rk,cx,siswa,lima){
+  const items=PKT_SAMPAH.map(([dx,dz],i)=>{const g=new T.Group();SAMPAH[i%SAMPAH.length][2](g);g.position.set(cx+dx,0,dz);g.rotation.y=i*1.7;g.visible=false;sc.add(g);return{g,x:cx+dx,z:dz,bersih:false}});
+  if(!lima)for(const[j,dx]of[["organik",7],["anorganik",8.4],["kertas",9.8]]){const d=TONG_JENIS[j];cyl(.45,.38,1.1,d.w,cx+dx,.55,-9.6);cyl(.5,.5,.12,d.tu,cx+dx,1.16,-9.6)}
+  if(!lima)siswa.forEach(o=>{o.kx=o.position.x;o.kz=o.position.z});
+  PKT.push({rk,cx,siswa,items,lima,hari:"",aktif:false,anggota:[]});
+}
+pktSiapkan("kelas",R.kelas.cx,[...Array(12).keys()].map(i=>npc["m"+i]).concat(["raka","m12","m13","m14","m15"].map(k=>npc[k])),true);
+for(const rk of Object.keys(KLS_DATA))pktSiapkan(rk,R[rk].cx,KLS_DATA[rk].m,false);
+// kelompok piket hari ini: sepertiga (kelas 12 murid) atau seperlima (kelas 5 B) dari murid
+const pktAnggota=l=>{l=l.filter(o=>o.nm!=S.nama);const m=l.length>14?5:3,h=S.hari%m;return l.filter((o,i)=>i%m==h)};
+function pktMode(r){
+  if(r.lima){
+    if(blok()||S.rutin<5)return null;
+    if(piketHariIni()&&!bolosHariIni())return S.piketOk==kunciPiket()?"kosong":"lama"; // giliran pemain: ditangani sistem piket yang sudah ada
+    return S.menit<PKT_AKHIR?"piket":"kosong";
+  }
+  return klsStatus(r.rk).s=="pulang"&&S.menit<PKT_AKHIR?"piket":null;
+}
+function pktAlat(o){
+  if(o.alat)return;const tangan=o.limbs[3],a={};
+  a.sapu=new T.Group();box(.07,2.3,.07,0x8b5a2b,0,-1.1,.25,a.sapu);box(.55,.2,.28,0xd9b24a,0,-2.28,.25,a.sapu);
+  a.papan=new T.Group();box(.34,.12,.2,0xdddddd,0,-1.05,.18,a.papan);box(.34,.05,.2,0x6b4a2f,0,-1,.18,a.papan);
+  a.kantong=new T.Group();box(.42,.5,.32,0x2b2b2b,0,-1.2,.15,a.kantong);box(.14,.14,.14,0x2b2b2b,0,-.9,.15,a.kantong);
+  for(const k in a){a[k].visible=false;tangan.add(a[k])}
+  o.alat=a;
+}
+function pktMulai(r){
+  r.aktif=true;const key=kunciPiket();
+  if(r.hari!=key){r.hari=key;r.items.forEach(it=>it.bersih=false)}
+  r.anggota=pktAnggota(r.siswa);
+  r.anggota.forEach((o,k)=>{
+    Object.assign(o,{pktRole:PKT_PERAN[k%4],pktK:k,piketAktif:true,hold:true,sit:false,akt:undefined,arah:undefined,ikut:false});
+    o.rotation.order="YXZ";pktAlat(o);o.pktRy=Math.PI;
+  });
+  if(r.lima){const K=r.cx,g=npc.guru;Object.assign(g,{room:"kelas",path:[[K-4,-7.5],[K+5,-7.5]],i:0,akt:undefined,arah:undefined});g.position.set(K,0,-7.5)}
+  if(!A)toast("Sepulang sekolah, murid-murid piket membersihkan kelas.");
+}
+function pktAkhiri(r){
+  r.aktif=false;
+  r.anggota.forEach(o=>{
+    o.piketAktif=false;o.hold=false;o.rotation.order="XYZ";o.rotation.set(0,Math.PI,0);
+    o.limbs.forEach(l=>l.rotation.set(0,0,0));if(o.alat)for(const k in o.alat)o.alat[k].visible=false;
+    if(!r.lima){o.sit=true;o.position.set(o.kx,-.25,o.kz)}
+  });
+  r.items.forEach(it=>it.g.visible=false);r.anggota=[];
+  if(r.lima)atur();
+}
+function pktGerak(r,o,t){
+  const K=r.cx,L=o.limbs,peran=o.pktRole,k=o.pktK,p=o.position,tt=t+k*7.3,lg=Math.sin(t*5.5+k)*.6,A_=o.alat;
+  let x=p.x,z=p.z,ry=o.pktRy,lean=0,carry=false;
+  A_.sapu.visible=peran=="sapu";A_.papan.visible=peran=="papan";
+  if(peran=="sapu"){
+    const q=pktJejak(PKT_JALUR.sapu,K,tt);x=q.x;z=q.z;ry=q.ry;lean=.2;
+    L[0].rotation.x=lg;L[1].rotation.x=-lg;L[2].rotation.x=-.25;L[3].rotation.x=-.35+Math.sin(t*6+k)*.3;
+    for(const it of r.items)if(!it.bersih&&Math.hypot(it.x-x,it.z-z)<1.5)it.bersih=true;
+  }else if(peran=="papan"){
+    x=K+Math.sin(t*.55+k)*3.6;z=-9.6;ry=Math.PI;
+    const geser=Math.abs(Math.cos(t*.55+k))>.15;
+    L[0].rotation.x=geser?lg*.5:0;L[1].rotation.x=geser?-lg*.5:0;L[2].rotation.x=-.3;L[3].rotation.x=-2.45+Math.sin(t*8)*.28;
+  }else if(peran=="bangku"){
+    const q=pktJejak(PKT_JALUR.bangku,K,tt);x=q.x;z=q.z;
+    if(q.jalan){ry=q.ry;L[0].rotation.x=lg;L[1].rotation.x=-lg;L[2].rotation.x=-.4;L[3].rotation.x=-.4}
+    else{ry=0;lean=.38;L[0].rotation.x=L[1].rotation.x=0;L[2].rotation.x=-1.35+Math.sin(t*6)*.15;L[3].rotation.x=-1.35-Math.sin(t*6)*.15}
+  }else{
+    const q=pktJejak(PKT_JALUR.sampah,K,tt),i=q.i,ambil=i==0||i==6,buang=i==3||i==9;
+    x=q.x;z=q.z;
+    carry=(i==0&&(q.jalan||q.p>.5))||i==1||i==2||(i==3&&!q.jalan&&q.p<.5)||(i==6&&(q.jalan||q.p>.5))||i==7||i==8||(i==9&&!q.jalan&&q.p<.5);
+    if(q.jalan){ry=q.ry;L[0].rotation.x=lg;L[1].rotation.x=-lg;L[2].rotation.x=-.3;L[3].rotation.x=-.3}
+    else if(ambil){lean=.35;L[0].rotation.x=L[1].rotation.x=0;L[2].rotation.x=L[3].rotation.x=-1.2;
+      if(q.p>.5)for(const it of r.items)if(!it.bersih&&Math.hypot(it.x-x,it.z-z)<1.6)it.bersih=true}
+    else{ry=buang?Math.PI:ry;lean=.1;L[0].rotation.x=L[1].rotation.x=0;L[2].rotation.x=-.3;L[3].rotation.x=buang?-1.6:-.3}
+  }
+  A_.kantong.visible=carry;
+  p.set(x,0,z);o.rotation.y=ry;o.pktRy=ry;o.rotation.x=lean;
+}
+function pktRuang(r,t){
+  const mode=room==r.rk&&!COVER.on?pktMode(r):null;
+  if(mode=="piket"){
+    if(!r.aktif)pktMulai(r);
+    for(const o of r.siswa)if(!r.anggota.includes(o))o.visible=false;
+    for(const o of r.anggota){o.visible=true;o.hold=true;o.sit=false;pktGerak(r,o,t)}
+    if(r.lima){const g=npc.guru;g.room="kelas";g.visible=true}
+    for(const it of r.items)it.g.visible=!it.bersih;
+  }else{
+    if(r.aktif)pktAkhiri(r);
+    if(r.lima&&room=="kelas"&&mode=="kosong")for(const o of r.siswa)o.visible=false; // kelas sudah kosong dan bersih
+  }
+}
+const _lifePkt=life;
+life=function(dt){_lifePkt(dt);const t=performance.now()/1000;for(const r of PKT)pktRuang(r,t)};
+// ngobrol dan ikut membantu murid yang sedang piket
+const PKT_KATA={sapu:"Hari ini aku kebagian menyapu. Lantainya harus bersih sebelum pulang.",papan:"Aku menghapus papan tulis, supaya besok Bapak atau Ibu Guru bisa menulis lagi.",bangku:"Bangku dan meja kurapikan supaya berbaris lurus dan nyaman dipakai besok.",sampah:"Sampah kelas kupilah dulu, lalu kubuang ke tong yang sesuai: hijau, kuning, atau biru."};
+function pktBicara(o){
+  const key=room+"|"+kunciPiket();S.pktBantu=S.pktBantu||{};const sudah=!!S.pktBantu[key],ops=[];
+  if(!sudah)ops.push(["Ikut membantu piket sebentar",()=>{
+    if(S.en<5)return say(o.nm,"Kamu kelihatan capek, Kak. Istirahat dulu saja.",[["Lanjut",close]]);
+    S.pktBantu[key]=1;S.en=Math.max(0,S.en-4);S.menit=Math.min(1320,S.menit+6);S.bersih=Math.min(100,bersihS()+1);S.teman=(S.teman||0)+1;poinS(5);
+    say(o.nm,"Terima kasih sudah ikut membantu! Kelas jadi cepat bersih kalau dikerjakan bersama-sama.\n\n+5 nilai kebaikan, tenaga −4.",[["Lanjut",close]])}]);
+  ops.push(["Semangat, ya!",close]);
+  say(o.nm,PKT_KATA[o.pktRole]+(sudah?"\n\nTerima kasih tadi sudah membantu, Kak.":" Mau ikut membantu?"),ops);
+}
+const _actPkt=act;
+act=function(){
+  if(!busy&&!A&&near&&near.piketAktif&&near.nm)return pktBicara(near);
+  _actPkt();
+};
 atur();home();requestAnimationFrame(loop);
 </script><script>
 if("serviceWorker"in navigator&&location.protocol!="file:"){
