@@ -157,7 +157,7 @@ body.adegan #adegan{display:flex}body.adegan #joy,body.adegan #btns{visibility:h
 <div class="ui" id="joy"><div id="knob"></div></div>
 <div class="ui" id="btns"><button id="bj">Jadwal</button><button id="br">Rapor</button><button id="bd">Dompet</button><button id="klakson" style="display:none">Klakson</button><button id="use">Bicara</button><button id="run">Lari</button></div>
 <div class="ui" id="talk" aria-live="polite"><div id="who"></div><div id="text"></div><div id="opts"></div></div>
-<div class="ui" id="adegan"><span aria-live="polite"></span><button id="cepat">Percepat</button></div>
+<div class="ui" id="adegan"><span aria-live="polite"></span><button id="cepat">Percepat</button><button id="lewati">Lewati ⏭</button></div>
 <div id="ff"></div>
 <div id="pl" role="dialog" aria-label="Pilih pemain"><div>
 <h2>Siapa pemain utamanya?</h2>
@@ -1020,6 +1020,17 @@ function hud(){
 const atas=new T.Group();atas.position.y=1.2;
 me.children.filter(o=>o!==me.limbs[0]&&o!==me.limbs[1]&&!o.userData.rok).forEach(o=>{o.position.y-=1.2;atas.add(o)});me.add(atas);
 const tas=atas.children.find(o=>o.material===mat(0x1f4f8f));
+// mukena pemain perempuan: kerudung panjang dan atasan ikut membungkuk bersama badan, bawahan menutup kaki
+const mukenaSayaAtas=new T.Group(),mukenaSayaBawah=new T.Group();
+{const w=0xe9dcff,h=new T.Mesh(new T.SphereGeometry(.62,12,8,0,7,0,2.3),mat(w));h.position.y=1.75;h.rotation.x=-.55;mukenaSayaAtas.add(h);
+ const c=cyl(.78,.9,1.5,w,0,.5,0,mukenaSayaAtas);c.scale.z=.7;cyl(.64,.72,1.35,w,0,.68,0,mukenaSayaBawah);
+ atas.add(mukenaSayaAtas);me.add(mukenaSayaBawah)}
+mukenaSayaAtas.visible=mukenaSayaBawah.visible=false;
+function pakaiMukenaSaya(on){
+  mukenaSayaAtas.visible=mukenaSayaBawah.visible=on;
+  if(on){jilbabSaya.visible=rokSaya.visible=false;tas.visible=false}
+  else{const c=siswi();jilbabSaya.visible=rokSaya.visible=c}
+}
 // tas ditaruh di lantai dekat bangku pemain selama di sekolah; dibawa lagi saat pulang
 const tasMeja=box(.75,.9,.35,0x1f4f8f,R.kelas.cx+1.1,.45,9.55);tasMeja.rotation.y=.4;tasMeja.visible=false;
 let tasOleh=false;
@@ -1090,7 +1101,8 @@ const rapikan=r=>{selimut.rotation.y=r?0:.35;selimut.scale.set(1,r?.6:1.7,r?1:.8
 
 const NOL={y:0,b:0,by:0,al:0,ar:0,zl:0,zr:0,ll:0,lr:0,ls:1};
 let P0={...NOL},A=null;const jobs=new Set();
-const terap=()=>{const q=P0;atas.rotation.set(q.b,q.by,0);me.limbs[0].rotation.x=q.ll;me.limbs[1].rotation.x=q.lr;me.limbs[0].scale.y=me.limbs[1].scale.y=q.ls;me.limbs[2].rotation.set(q.al,0,q.zl);me.limbs[3].rotation.set(q.ar,0,q.zr);me.position.y=q.y};
+let alasY=0;
+const terap=()=>{const q=P0;atas.rotation.set(q.b,q.by,0);me.limbs[0].rotation.x=q.ll;me.limbs[1].rotation.x=q.lr;me.limbs[0].scale.y=me.limbs[1].scale.y=q.ls;me.limbs[2].rotation.set(q.al,0,q.zl);me.limbs[3].rotation.set(q.ar,0,q.zr);me.position.y=q.y+alasY};
 const tween=(d,fn)=>new Promise(r=>jobs.add({t:0,d,fn,r}));
 const tunggu=d=>tween(d,()=>{});
 function pose(p,d=.45){const a={...P0},z={...NOL,...p};return tween(d,k=>{const e=k*k*(3-2*k);for(const n in NOL)P0[n]=a[n]+(z[n]-a[n])*e})}
@@ -1115,7 +1127,7 @@ async function adegan(naskah,lalu){
   if(room=="rumah"){tas.visible=false;npc.ibu.hold=true}
   document.body.classList.add("adegan");kamDekat();
   try{await naskah()}catch(e){console.error(e)}
-  buang();P0={...NOL};terap();me.rotation.x=0;pintu.rotation.y=0;tas.visible=true;npc.ibu.hold=false;
+  buang();P0={...NOL};alasY=0;pakaiMukenaSaya(false);terap();me.rotation.x=0;pintu.rotation.y=0;tas.visible=true;npc.ibu.hold=false;
   document.body.classList.remove("adegan");A=null;lalu&&lalu();
 }
 function jalankanAnimasi(dt){
@@ -1165,7 +1177,8 @@ async function mandi(){
 async function shalat(nama="Subuh",n=2){
   ket("Menuju sajadah");kamera([HC-1,4.6,7.6],[HC-1,1.6,3]);
   await jalan(HC-.2,3.2);me.rotation.y=-Math.PI/2;
-  await gerakShalat(nama,n);await pose({},.6);await tengah();
+  const p=siswi();if(p){ket("Memakai mukena");pakaiMukenaSaya(true);await tunggu(1)}
+  await gerakShalat(nama,n);await pose({},.6);if(p)pakaiMukenaSaya(false);await tengah();
 }
 async function gerakShalat(nama,n){
   const sedekap={al:-.75,ar:-.75,zl:.85,zr:-.85},rukuk={b:1.45,al:-1.3,ar:-1.3},
@@ -1290,10 +1303,11 @@ async function bacaBuku(){
   await pose({},.4);
 }
 async function tidurMalam(){ket("Waktunya tidur. Berdoa dulu");kamera([HC-1,6.5,3],[HC-6,1.5,-3.5]);await jalan(HC-3.4,-3);await pose({al:-1.5,ar:-1.5,zl:.25,zr:-.25},.5);await tunggu(.8);rebah();await zzz(2.5)}
+$("lewati").onclick=()=>{if(A)A.spd=1000};
 $("cepat").onclick=()=>{if(A)A.spd=A.spd>1?1:4;$("cepat").textContent=A&&A.spd>1?"Normal":"Percepat"};
 
 // ===== sepulang sekolah =====
-function pindah(r,x,z){go(r,x,z);A.at=null;A.ikut=false;tas.visible=r!="rumah";npc.ibu.hold=r=="rumah";me.rotation.set(0,Math.PI,0);P0={...NOL}}
+function pindah(r,x,z){alasY=0;go(r,x,z);A.at=null;A.ikut=false;tas.visible=r!="rumah";npc.ibu.hold=r=="rumah";me.rotation.set(0,Math.PI,0);P0={...NOL}}
 async function jalanJauh(x,z,v,t){ket(t);A.ikut=true;await jalan(x,z,v);A.ikut=false}
 async function salimIbu(t){
   const i=npc.ibu;i.position.set(HC+1,0,3);i.rotation.y=-Math.PI/2;kamera([HC,4.5,8],[HC,1.9,3]);
@@ -1398,6 +1412,11 @@ for(const s of[-1,1]){
 for(let i=0;i<10;i++)box(2.6,.3,.7,0xc9b18a,MC-13,.25+i*.48,13.4-i*.3);
 function sendi(o){const u=new T.Group();u.position.y=1.2;o.children.filter(c=>c.position.y>1.2).forEach(c=>{c.position.y-=1.2;u.add(c)});o.add(u);return u}
 const jamaah=[];
+function mukenaTambah(o,u,w){
+  const h=new T.Mesh(new T.SphereGeometry(.62,12,8,0,7,0,2.3),mat(w));h.position.y=1.75;h.rotation.x=-.55;u.add(h);
+  const c=cyl(.78,.9,1.5,w,0,.5,0,u);c.scale.z=.7;const r=cyl(.64,.72,1.35,w,0,.68,0,o);
+  h.castShadow=c.castShadow=r.castShadow=false;
+}
 function makmum(x,y,z,baju,celana,hijab,peci){
   const o=human(baju,celana,"",hijab,peci);o.position.set(MC+x,y,z);o.rotation.y=Math.PI;o.scale.setScalar(.92);o.traverse(m=>m.castShadow=false);
   jamaah.push({o,y,u:sendi(o)});return o;
@@ -1405,7 +1424,13 @@ function makmum(x,y,z,baju,celana,hijab,peci){
 // laki-laki di lantai bawah, perempuan di lantai atas
 makmum(0,0,-10.5,0xffffff,0x1d5c3a,0,true);
 [-6,-2.5,1,4.5].forEach((z,r)=>[-7.5,-4.5,-1.5,1.5,4.5,7.5].forEach((x,k)=>{if(r==1&&k==3)return;makmum(x,0,z,[0xffffff,0xd8e8f0,0x2f6b4f,0xeae2cc,0x4f6fa8][(r*3+k)%5],[0x333344,0x1d5c3a,0x5a3a2a][(r+k)%3],0,true)}));
-for(const x of[-11.6,11.6])for(const z of[-8,-5,-2,1,4,7])makmum(x,4.75,z,0xffffff,0xf0f0f0,(z+20)%2?0xf7f7f7:0xf2d5e0);
+// jamaah perempuan di lantai atas, bersaf rapat, semuanya memakai mukena
+const WARNA_MUKENA=[0xffffff,0xf6e6f0,0xe8f0fa,0xeaf5e6,0xfff3da];
+for(const s of[-1,1])[-8,-5,-2,1,4].forEach((z,r)=>[-1.9,0,1.9].forEach((dx,k)=>{
+  if(s==-1&&z==4&&dx==0)return; // tempat pemain perempuan
+  const o=makmum(s*12+dx,4.75,z,0xffffff,0xf0f0f0,0xffffff);
+  mukenaTambah(o,jamaah[jamaah.length-1].u,WARNA_MUKENA[(r+k+(s>0?2:0))%5]);
+}));
 const DUDUK={y:-.85,ll:1.55,lr:1.55,ls:.55,al:-.55,ar:-.55};
 function terapGrup(g){
   const q=P0;for(const j of g){const l=j.o.limbs;j.u.rotation.set(q.b,q.by,0);l[0].rotation.x=q.ll;l[1].rotation.x=q.lr;l[0].scale.y=l[1].scale.y=q.ls;l[2].rotation.set(q.al,0,q.zl);l[3].rotation.set(q.ar,0,q.zr);j.o.position.y=j.y+q.y}
@@ -1416,18 +1441,47 @@ async function keMasjid(){
   pindah("kota",-38,30);A.ikut=true;ket("Berjalan ke Masjid Al-Fatah");await jalan(0,56,16);await jalan(40,59,16);A.ikut=false;
   kamera([20,12,50],[40,7,70]);await tunggu(1.4);await jalan(40,63,6);
 }
+async function naikPerempuan(){
+  pakaiMukenaSaya(true);await tunggu(1.2);
+  await jalan(MC-13,13.4,6);hadap(MC-13,10);
+  await tween(1.8,k=>{me.position.z=13.4-2.7*k;alasY=4.75*k;const t=Math.sin(k*28)*.7;Object.assign(P0,{ll:t,lr:-t,al:-t,ar:t})});
+  kamera([MC-2,12,15],[MC-11,5,1]);
+  await jalan(MC-12,9,5);await jalan(MC-12,4,5);me.rotation.y=Math.PI;
+}
+async function turunPerempuan(){
+  await pose({},.3);kamera([MC-2,12,15],[MC-11,5,3]);
+  await jalan(MC-12,9,5);await jalan(MC-13,10.7,5);hadap(MC-13,13.4);
+  await tween(1.8,k=>{me.position.z=10.7+2.7*k;alasY=4.75*(1-k);const t=Math.sin(k*28)*.7;Object.assign(P0,{ll:t,lr:-t,al:-t,ar:t})});
+  pakaiMukenaSaya(false);pindah("masjid",MC,11);
+}
 async function jamaahShalat(nama,n){
-  pindah("masjid",MC,11);kamMasjid();ket(`Shalat ${nama} berjamaah`);
-  await jalan(MC+1.5,3);await jalan(MC+1.5,siswi()?8:-2.5);me.rotation.y=Math.PI;
-  ket("Iqamah. Rapatkan dan luruskan saf");await tunggu(1.2);
+  const p=siswi();
+  pindah("masjid",MC,11);kamMasjid();
+  if(p){
+    ket("Memakai mukena, lalu naik ke saf jamaah perempuan");await naikPerempuan();
+    ket(`Iqamah. Rapatkan dan luruskan saf bersama jamaah perempuan`);await tunggu(1.4);
+  }else{
+    ket(`Shalat ${nama} berjamaah`);
+    await jalan(MC+1.5,3);await jalan(MC+1.5,-2.5);me.rotation.y=Math.PI;
+    ket("Iqamah. Rapatkan dan luruskan saf");await tunggu(1.2);
+  }
   A.grup=jamaah;await gerakShalat(nama,n);await pose({},.4);A.grup=null;
+  if(p){ket("Selesai shalat, turun dari lantai atas");await turunPerempuan()}
 }
 async function ngajiMasjid(){
-  pindah("masjid",MC+1.5,-2.5);kamera([MC+6,8,8],[MC,1,-5]);ket("Mengaji Al-Qur’an setelah Magrib");
-  kotak(.9,.08,.6,0x1f6f50,MC+1.5,.75,-3.5);kotak(.4,.03,.5,0xffffff,MC+1.3,.8,-3.5);kotak(.4,.03,.5,0xffffff,MC+1.7,.8,-3.5);
+  const p=siswi();
+  if(p){
+    pindah("masjid",MC,11);kamMasjid();ket("Memakai mukena, lalu naik ke tempat jamaah perempuan");await naikPerempuan();
+    ket("Mengaji Al-Qur’an bersama jamaah perempuan");
+    kotak(.9,.08,.6,0x1f6f50,MC-12,5.5,3.1);kotak(.4,.03,.5,0xffffff,MC-12.2,5.55,3.1);kotak(.4,.03,.5,0xffffff,MC-11.8,5.55,3.1);
+  }else{
+    pindah("masjid",MC+1.5,-2.5);kamera([MC+6,8,8],[MC,1,-5]);ket("Mengaji Al-Qur’an setelah Magrib");
+    kotak(.9,.08,.6,0x1f6f50,MC+1.5,.75,-3.5);kotak(.4,.03,.5,0xffffff,MC+1.3,.8,-3.5);kotak(.4,.03,.5,0xffffff,MC+1.7,.8,-3.5);
+  }
   A.grup=jamaah;await pose(DUDUK,.6);
   for(let i=0;i<5;i++){await pose({...DUDUK,al:-1,ar:-1,b:.22},.7);await pose({...DUDUK,al:-1,ar:-1,b:.08},.7)}
   await pose({},.4);A.grup=null;
+  if(p)await turunPerempuan();
 }
 async function magribMasjid(){
   pindah("rumah",HC,1);await mandi();ket("Berwudhu dan berpakaian rapi");await tunggu(.8);
@@ -1924,6 +1978,11 @@ const HEWAN={
 };
 const baruHewan=()=>({makan:0,hariMakan:"",hariPanen:""});
 const AWAL={ayam:2,ikan:4,kambing:1,sapi:1,kucing:1};
+// tingkat kandang: kapasitas tiap tingkat dan biaya naik tingkat (ribuan rupiah)
+const KAP={ayam:[10,20,40,60],ikan:[12,24,40,60],kambing:[6,12,20,30],sapi:[6,10,15,20]};
+const UPG={ayam:[0,150,500,1500],ikan:[0,120,400,1200],kambing:[0,300,900,2500],sapi:[0,500,1500,4000]};
+const lvKandang=k=>(S.kandang&&S.kandang[k])||1;
+const kapasitas=k=>KAP[k]?KAP[k][lvKandang(k)-1]:HEWAN[k].maks;
 const ternak=()=>{S.ternak=S.ternak||{};for(const k in AWAL)S.ternak[k]=S.ternak[k]||Array.from({length:AWAL[k]},baruHewan);return S.ternak};
 const hariIniKunci=()=>`${S.sem}-${S.minggu}-${S.hari}`;
 function bentukHewan(k){
@@ -1947,16 +2006,31 @@ for(const[nama,z0,z1]of[["KANDANG AYAM",46,57],["KOLAM IKAN",57,68],["KANDANG KA
 }
 box(13,.2,8,0x3fa9d9,-78,.12,62.5);walls.push([-84.6,-71.4,58.4,66.6]);
 for(const[x,z,w,d]of[[-78,58.4,13.4,.4],[-78,66.6,13.4,.4],[-84.6,62.5,.4,8.6],[-71.4,62.5,.4,8.6]])box(w,.45,d,0x9a9488,x,.22,z);
-const POSISI={ayam:deret(10,5,-84,3.4,49,5),ikan:deret(12,6,-82.8,2,60.5,4),kambing:deret(6,3,-83,6,71,5),sapi:deret(6,3,-83,6,82,6),kucing:[[-46,30.5]]};
-for(const k in HEWAN)for(let i=0;i<HEWAN[k].maks;i++){
-  const o=bentukHewan(k),[px,pz]=POSISI[k][i];o.position.set(px,0,pz);
-  const nm=HEWAN[k].nm,s=new T.Sprite(new T.SpriteMaterial({map:tex(256,64,c=>{c.font="bold 36px sans-serif";c.textAlign="center";c.lineWidth=6;c.strokeText(nm,128,44);c.fillStyle="#fff";c.fillText(nm,128,44)})}));
+const texNama={},dibuat={};
+function buatModel(k,i){
+  const o=bentukHewan(k),W=WILAYAH[k],nm=HEWAN[k].nm;
+  if(k=="kucing")o.position.set(-46,0,30.5);else o.position.set(W[0]+Math.random()*(W[1]-W[0]),0,W[2]+Math.random()*(W[3]-W[2]));
+  const mt=texNama[k]||(texNama[k]=new T.SpriteMaterial({map:tex(256,64,c=>{c.font="bold 36px sans-serif";c.textAlign="center";c.lineWidth=6;c.strokeText(nm,128,44);c.fillStyle="#fff";c.fillText(nm,128,44)})})),s=new T.Sprite(mt);
   s.scale.set(2.6,.65,1);s.position.y=k=="sapi"?3.8:k=="kambing"?3:k=="ikan"?1.6:2;if(k=="ikan"){s.scale.set(1.6,.4,1)}o.add(s);sc.add(o);
-  Object.assign(o,{nm,room:"kota",limbs:[],arah:Math.PI/2,i:0,wait:0,t:0,r:k=="ikan"?3.6:2.8,hewan:k,no:i});
-  npc[`h_${k}${i}`]=o;ternak3D.push(o);
+  Object.assign(o,{nm,room:"kota",limbs:[],arah:Math.PI/2,i:0,wait:Math.random()*3,t:Math.random()*9,r:k=="ikan"?3.6:2.8,hewan:k,no:i});
+  npc[`h_${k}${i}`]=o;ternak3D.push(o);return o;
+}
+// hiasan kandang yang bertambah tiap naik tingkat: palung pakan (Lv2), lampu (Lv3), gapura dan papan unggulan (Lv4)
+const ZK={ayam:[46,57],ikan:[57,68],kambing:[68,79],sapi:[79,91]},dekor={};
+for(const k of["ayam","ikan","kambing","sapi"]){
+  const[z0,z1]=ZK[k],zc=(z0+z1)/2,d={2:[],3:[],4:[]};
+  d[2].push(box(1.2,.5,z1-z0-4,0x8b5a2b,-86.2,.3,zc),box(.9,.12,z1-z0-4.4,0xd9c07a,-86.2,.58,zc));
+  for(const z of[z0+1.5,z1-1.5]){d[3].push(box(.2,3.6,.2,0x555555,-86.4,1.8,z));const b=new T.Mesh(new T.SphereGeometry(.35,8,6),new T.MeshBasicMaterial({color:0xffe08a}));b.position.set(-86.4,3.8,z);sc.add(b);d[3].push(b)}
+  for(const z of[zc-3.6,zc+3.6])d[4].push(box(.4,4.6,.4,0xd9b24a,-67.1,2.3,z));
+  d[4].push(box(.5,.5,7.6,0xd9b24a,-67.1,4.7,zc));
+  const tt=HEWAN[k].nm.toUpperCase()+" UNGGULAN";label(tt,6,-66.7,5.6,zc,Math.PI/2);d[4].push(papan[tt]);
+  dekor[k]=d;
 }
 const _hudT=hud;
-hud=function(){_hudT();const t=ternak();for(const o of ternak3D){const h=t[o.hewan][o.no];o.visible=!!h;o.scale.setScalar(h&&h.anak&&h.makan<(HEWAN[o.hewan].siap||2)?.6:1)}};
+hud=function(){_hudT();const t=ternak();
+  for(const k in HEWAN)for(let i=dibuat[k]||0;i<t[k].length;i++){buatModel(k,i);dibuat[k]=i+1}
+  for(const o of ternak3D){const h=t[o.hewan][o.no];o.visible=!!h;o.scale.setScalar(h&&h.anak&&h.makan<(HEWAN[o.hewan].siap||2)?.6:1)}
+  for(const k in dekor)for(const L in dekor[k])dekor[k][L].forEach(m=>m.visible=lvKandang(k)>=+L)};
 // stok pakan dan hasil ternak yang belum dijual
 const gudang=()=>{const G=S.gudang||(S.gudang={pakan:{},hasil:{}});for(const k in AWAL){if(G.pakan[k]==null)G.pakan[k]=k=="ayam"||k=="ikan"?6:2;if(G.hasil[k]==null)G.hasil[k]=0}return G};
 // beri makan n hewan; yang sudah cukup sering diberi makan akan beranak selama kandang masih muat
@@ -1965,7 +2039,7 @@ function beriMakan(k,daftar){
   for(const h of daftar){
     if(h.hariMakan==hari||G.pakan[k]<1)continue;
     G.pakan[k]--;h.hariMakan=hari;h.makan++;makan++;
-    if(H.beranak&&h.makan%H.beranak==0&&t[k].length<H.maks){t[k].push({...baruHewan(),anak:true});lahir++}
+    if(H.beranak&&h.makan%H.beranak==0&&t[k].length<kapasitas(k)){t[k].push({...baruHewan(),anak:true});lahir++}
   }
   return{makan,lahir};
 }
@@ -1980,13 +2054,15 @@ function urusHewan(o,pesan){
   if(k=="kucing")op.push(S.kucingIkut?["Suruh pulang ke rumah",()=>ajakKucing(o,false)]:["Ajak jalan-jalan",()=>ajakKucing(o,true)]);
   op.push([k=="kucing"?"Elus dan ajak main":"Bersihkan dan rawat",()=>selesai(k=="kucing"?"Meong… kucingmu senang sekali.":`${H.nm}mu jadi bersih dan sehat.`)]);
   if(H.hasil&&kenyang&&h.hariPanen!=hari)op.push([H.aksi,()=>{h.hariPanen=hari;G.hasil[k]++;selesai(`Dapat ${H.produk}. Jual di Toko Ternak, ya.`)}]);
+  const siapPanen=t[k].filter(x=>x.hariMakan==hari&&x.hariPanen!=hari);
+  if(H.hasil&&siapPanen.length>1)op.push([`${H.aksi} dari semua (${siapPanen.length} ekor)`,()=>{siapPanen.forEach(x=>x.hariPanen=hari);G.hasil[k]+=siapPanen.length;selesai(`Dapat ${siapPanen.length} ${H.produk}. Jual di Toko Ternak, ya.`)}]);
   if(H.daging&&h.makan>=H.siap){
     const masak=(bagi)=>()=>say(H.nm,`Masak 1 ${H.nm.toLowerCase()} ${bagi?"lalu dibagi dan dimakan bersama teman":"untuk dimakan sendiri"}? Setelah itu ia tidak ada lagi di kandang.`+(t[k].length==1?`\nIni ${H.nm.toLowerCase()} terakhirmu.`:""),[["Ya, masak",()=>santap(o,bagi)],["Tidak jadi",()=>urusHewan(o)]]);
     op.push(["Masak untuk dimakan sendiri",masak(false)],["Masak dan bagi ke teman-teman",masak(true)]);
   }
   op.push(["Selesai",close]);
   const info=[`${kenyang?"Sudah":"Belum"} makan hari ini.`,H.hasil?(h.hariPanen==hari?`Hasil hari ini sudah diambil.`:(kenyang?"Hasilnya siap diambil.":"Beri makan dulu, lalu hasilnya bisa diambil.")):k=="kucing"?"Kucing hanya untuk dipelihara, tidak dijual.":"",H.daging?(h.makan>=H.siap?"Sudah cukup besar, bisa dijual di Toko Ternak.":`Bisa dijual setelah diberi makan ${H.siap} hari (baru ${h.makan}).`):""].filter(Boolean).join(" ");
-  say(H.nm,(pesan?pesan+"\n\n":"")+`Jumlah: ${t[k].length} ekor. `+info+(H.beranak?` Beranak setiap ${H.beranak} hari diberi makan (paling banyak ${H.maks} ekor).`:""),op);
+  say(H.nm,(pesan?pesan+"\n\n":"")+`Jumlah: ${t[k].length} ekor. `+info+(H.beranak?` Beranak setiap ${H.beranak} hari diberi makan (kandang Lv${lvKandang(k)}, muat ${kapasitas(k)} ekor).`:""),op);
 }
 // ===== hasil ternak dimasak: dimakan sendiri atau bersama teman =====
 function santap(o,bagi){
@@ -2019,16 +2095,31 @@ building(TOKO.x,TOKO.z,12,10,7,0x8fae6b,"TOKO TERNAK",-1);
  Object.assign(o,{arah:Math.PI,r:3.4,toko:true})}
 const PRODUK=["ayam","ikan","kambing","sapi"];
 function tokoHewan(pesan){
-  say("Pak Tani",(pesan?pesan+"\n\n":"")+`Selamat datang di Toko Ternak. Uang sakumu Rp${S.uang?S.uang+'.000':0}.`,[["Beli hewan",()=>beliHewan()],["Beli pakan",()=>beliPakan()],["Jual telur dan susu",jualHasil],["Jual hewan (daging)",()=>jualDaging()],["Selesai",close]]);
+  say("Pak Tani",(pesan?pesan+"\n\n":"")+`Selamat datang di Toko Ternak. Uang sakumu Rp${S.uang?S.uang+'.000':0}.`,[["Beli hewan",()=>beliHewan()],["Perluas kandang",()=>perluasKandang()],["Beli pakan",()=>beliPakan()],["Jual telur dan susu",jualHasil],["Jual hewan (daging)",()=>jualDaging()],["Selesai",close]]);
 }
 const kembali=["Kembali",()=>tokoHewan()];
+const uangKu=()=>`Uang Rp${S.uang?S.uang+'.000':0}.`;
+function perluasKandang(pesan){
+  const t=ternak(),op=[];
+  for(const k of PRODUK){const L=lvKandang(k),H=HEWAN[k];if(L>=KAP[k].length)continue;const b=UPG[k][L],baru=KAP[k][L];
+    op.push([`Kandang ${H.nm.toLowerCase()} Lv${L}→Lv${L+1}, muat ${baru} (Rp${b}.000)`,()=>{if(S.uang<b)return perluasKandang("Uang sakumu belum cukup.");S.uang-=b;S.kandang=S.kandang||{};S.kandang[k]=L+1;save();hud();perluasKandang(`Kandang ${H.nm.toLowerCase()} diperluas. Sekarang muat ${baru} ekor.`)}])}
+  say("Perluas kandang",(pesan?pesan+"\n\n":"")+`Kapasitas sekarang: ${PRODUK.map(k=>`${HEWAN[k].nm.toLowerCase()} ${t[k].length}/${kapasitas(k)} (Lv${lvKandang(k)})`).join(", ")}. ${uangKu()}`+(op.length?"":"\nSemua kandang sudah di tingkat tertinggi."),[...op,kembali]);
+}
 function beliHewan(pesan){
   const t=ternak();
-  say("Beli hewan",(pesan?pesan+"\n\n":"")+`Punyamu: ${PRODUK.map(k=>`${k} ${t[k].length}`).join(", ")}. Uang Rp${S.uang?S.uang+'.000':0}.`,[...PRODUK.filter(k=>t[k].length<HEWAN[k].maks).map(k=>{const H=HEWAN[k];return[`${H.nm} (Rp${H.beli}.000)`,()=>{if(S.uang<H.beli)return beliHewan("Uang sakumu belum cukup.");S.uang-=H.beli;t[k].push(baruHewan());save();hud();beliHewan(`${H.nm} diantar ke kandangmu.`)}]}),kembali]);
+  say("Beli hewan",(pesan?pesan+"\n\n":"")+`Punyamu: ${PRODUK.map(k=>`${HEWAN[k].nm.toLowerCase()} ${t[k].length}/${kapasitas(k)}`).join(", ")}. ${uangKu()}`,[...PRODUK.filter(k=>t[k].length<kapasitas(k)).map(k=>[`${HEWAN[k].nm} (Rp${HEWAN[k].beli}.000 per ekor)`,()=>beliJumlah(k)]),kembali]);
+}
+function beliJumlah(k){
+  const H=HEWAN[k],t=ternak(),ruang=kapasitas(k)-t[k].length,opsi=[...new Set([1,5,10,ruang].filter(n=>n<=ruang))].sort((a,b)=>a-b);
+  say("Beli "+H.nm.toLowerCase(),`Kandang masih muat ${ruang} ekor. ${uangKu()}`,[...opsi.map(n=>[`${n} ekor (Rp${n*H.beli}.000)`,()=>{if(S.uang<n*H.beli)return beliHewan("Uang sakumu belum cukup.");S.uang-=n*H.beli;for(let i=0;i<n;i++)t[k].push(baruHewan());save();hud();beliHewan(`${n} ${H.nm.toLowerCase()} diantar ke kandangmu.`)}]),["Kembali",()=>beliHewan()]]);
 }
 function beliPakan(pesan){
   const G=gudang();
-  say("Beli pakan",(pesan?pesan+"\n\n":"")+`Stok: ${Object.keys(HEWAN).map(k=>`${HEWAN[k].nm.toLowerCase()} ${G.pakan[k]}`).join(", ")}. Uang Rp${S.uang?S.uang+'.000':0}.`,[...Object.keys(HEWAN).map(k=>{const H=HEWAN[k],h=H.pakan*3;return[`Pakan ${H.nm.toLowerCase()} 3 porsi (Rp${h}.000)`,()=>{if(S.uang<h)return beliPakan("Uang sakumu belum cukup.");S.uang-=h;G.pakan[k]+=3;save();hud();beliPakan("Pakan sudah dibeli.")}]}),kembali]);
+  say("Beli pakan",(pesan?pesan+"\n\n":"")+`Stok: ${Object.keys(HEWAN).map(k=>`${HEWAN[k].nm.toLowerCase()} ${G.pakan[k]}`).join(", ")}. ${uangKu()}`,[...Object.keys(HEWAN).map(k=>[`Pakan ${HEWAN[k].nm.toLowerCase()} (Rp${HEWAN[k].pakan}.000 per porsi)`,()=>pakanJumlah(k)]),kembali]);
+}
+function pakanJumlah(k){
+  const H=HEWAN[k],G=gudang();
+  say("Pakan "+H.nm.toLowerCase(),`Stok ${G.pakan[k]} porsi. Satu hewan menghabiskan 1 porsi per hari. ${uangKu()}`,[...[3,10,30,60].map(n=>[`${n} porsi (Rp${n*H.pakan}.000)`,()=>{if(S.uang<n*H.pakan)return pakanJumlah(k);S.uang-=n*H.pakan;G.pakan[k]+=n;save();hud();beliPakan(`${n} porsi pakan ${H.nm.toLowerCase()} sudah dibeli.`)}]),["Kembali",()=>beliPakan()]]);
 }
 function jualHasil(){
   const G=gudang(),total=PRODUK.reduce((a,k)=>a+G.hasil[k]*(HEWAN[k].hasil||0),0);
@@ -2038,8 +2129,10 @@ function jualHasil(){
 }
 function jualDaging(){
   const t=ternak(),op=[];
-  for(const k of PRODUK){const H=HEWAN[k],i=t[k].findIndex(h=>h.makan>=H.siap);
-    if(i>=0)op.push([`${H.nm} (+Rp${H.daging}.000)`,()=>say("Pak Tani",`Yakin 1 ${H.nm.toLowerCase()} dijual untuk dagingnya? Setelah dijual, ia tidak ada lagi di kandang.`,[["Ya, jual",()=>{t[k].splice(i,1);S.uang+=H.daging;save();hud();tokoHewan(`Terjual Rp${H.daging}.000.`)}],["Tidak jadi",()=>tokoHewan()]])])}
+  const jual=(k,n)=>{const H=HEWAN[k];say("Pak Tani",`Yakin ${n>1?n+" ekor ":"1 "}${H.nm.toLowerCase()} dijual untuk dagingnya? Setelah dijual, ${n>1?"mereka tidak ada":"ia tidak ada"} lagi di kandang.`,[["Ya, jual",()=>{let sisa=n;t[k]=t[k].filter(h=>{if(sisa>0&&h.makan>=H.siap){sisa--;return false}return true});S.uang+=n*H.daging;save();hud();tokoHewan(`Terjual Rp${n*H.daging}.000.`)}],["Tidak jadi",()=>tokoHewan()]])};
+  for(const k of PRODUK){const H=HEWAN[k],siap=t[k].filter(h=>h.makan>=H.siap).length;
+    if(siap>=1)op.push([`${H.nm} 1 ekor (+Rp${H.daging}.000)`,()=>jual(k,1)]);
+    if(siap>1)op.push([`${H.nm} semua yang siap, ${siap} ekor (+Rp${siap*H.daging}.000)`,()=>jual(k,siap)])}
   say("Jual hewan",op.length?"Hewan mana yang mau dijual?":`Belum ada yang cukup besar. Ayam dan ikan perlu ${HEWAN.ayam.siap} hari diberi makan, kambing ${HEWAN.kambing.siap}, sapi ${HEWAN.sapi.siap}.`,[...op,kembali]);
 }
 const _actT=act;
