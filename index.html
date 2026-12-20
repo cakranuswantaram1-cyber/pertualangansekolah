@@ -265,7 +265,7 @@ body.adegan #adegan{display:flex}body.adegan #joy,body.adegan #btns{visibility:h
 const $=id=>document.getElementById(id),T=THREE;
 const fresh=()=>({sem:1,minggu:1,hari:0,blok:0,menit:240,uang:15,en:100,nilai:{},telat:0,jemput:false,teman:0,baca:0,rutin:0,pagi:0,ph:0,pulang:0,siang:0,hariIni:0,main:0,shalat:[],sudah:[],nasihat:[]});
 let S=fresh();try{const j=JSON.parse(localStorage.getItem("sekolah3d2"));S={...S,...j};if(j&&j.rutin===undefined)S.rutin=5}catch(e){}
-const IKUT=[];let menyusul=null,siapUpacara=false;const WAKTU=.25;
+const IKUT=[];let menyusul=null,siapUpacara=false;const WAKTU=.25,WAKTU_MINGGU=.1; // Minggu: jam berjalan 2,5 kali lebih lambat
 const save=()=>{try{localStorage.setItem("sekolah3d2",JSON.stringify(S))}catch(e){}};
 
 const ren=new T.WebGLRenderer({antialias:true});
@@ -477,6 +477,8 @@ const stu=[["Aimar"],["Alby"],["Fatkhu"],["Iskandar"],["Iqbal"],["Kafka"],["Naup
 let c=makeRoom("rumah","Rumahmu",0,18,16,"#c9a87c",0xe8dcc0);link("rumah",-38,31.5,-1);
 solid(c-6,-4,4,6,1,0x4f86a8);box(3,.4,1.4,0xffffff,c-6,1.2,-6);table(c+5,-5,5,2.4);solid(c+7.5,2,2,4,2,0xdddddd);solid(c-7.5,3,1.5,4,1.4,0x8a3b2b);box(.2,1.8,3,0x111111,c-8.6,2.8,3);
 add("ibu","Ibu",c+2,-3,0x7a5ca8,0x44335a,0x553f7a,false,"rumah",[[c+4,-3],[c+5,3],[c-2,1]]);
+// Bapak: peran berbeda dari Ibu (Ibu mengurus dapur dan menasihati; Bapak bekerja, membetulkan barang, dan membimbing)
+add("bapak","Bapak",c-3.5,1.5,0x3d6b8f,0x2b2f3a,0,true,"rumah",[[c-3.5,1.5],[c-3.5,-1.5],[c-1,-5.5]]);
 c=makeRoom("lorong","Lorong Tangga Barat",1,24,14,"#d9cdb0",0x9fc2a4);
 for(const x of[-10,10])solid(c+x,0,1,5,3,0x7a5a3a);
 c=makeRoom("kelas","Kelas 5 B",2,22,22,"#cfc3a5",0xf0e6c8);
@@ -870,7 +872,7 @@ function diam(){try{speechSynthesis.cancel()}catch(e){}}
 function bicara(who,text){
   if(!OPT.suara||!window.speechSynthesis||/^(Jadwal|Rapor)/.test(who))return;
   try{
-    const nm=who.replace(/\s*\(.*\)/,""),cewe=CEWE.test(nm),anak=!/^(Ibu|Bu |Miss|Pak|Mang|Kang|Pustakawan|Pembeli|Pedagang|Sopir|Bel)/.test(nm),
+    const nm=who.replace(/\s*\(.*\)/,""),cewe=CEWE.test(nm),anak=!/^(Ibu|Bu |Miss|Pak|Bapak|Mang|Kang|Pustakawan|Pembeli|Pedagang|Sopir|Bel)/.test(nm),
     u=new SpeechSynthesisUtterance(text.replace(/×/g," kali ").replace(/=/g," sama dengan ").replace(/\bsaw\./g,"shallallahu alaihi wasallam").replace(/Rp(\d+)rb/g,"$1 ribu rupiah").replace(/\n/g,". "));
     u.lang="id-ID";u.pitch=anak?(cewe?1.6:1.35):(cewe?1.25:.8);u.rate=.95;
     const v=speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;
@@ -886,7 +888,7 @@ function say(who,text,opts){
 }
 const close=()=>{busy=false;diam();$("talk").style.display="none";hud()};
 const chain=(lines,end)=>{const[l,...r]=lines;say(l[0],l[1],[[l[2]||"Lanjut",()=>r.length?chain(r,end):(close(),end&&end())]])};
-const MINGGU=2,HARI=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"],JP=[420,455,490,525,595,630,665,700];
+const MINGGU=2,HARI=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"],JP=[420,455,490,525,595,630,665,700];
 const jam=m=>String(m/60|0).padStart(2,"0")+"."+String(m%60|0).padStart(2,"0");
 // [nama, guru, soal: tanya|benar|salah|salah]
 const P={
@@ -905,6 +907,7 @@ ski:["SKI","carini","Nabi Muhammad saw. lahir pada tahun?|Gajah|Hijrah|Duka Cita
 fikih:["Fikih","aisyah","Hukum puasa Ramadan bagi muslim balig?|Wajib|Sunah|Mubah","Rukun Islam pertama?|Syahadat|Salat|Zakat"],
 aa:["Akidah Akhlak","anis","Arti Ar-Rahman?|Maha Pengasih|Maha Mengetahui|Maha Kuasa","Contoh akhlak terpuji?|Jujur|Sombong|Iri"]};
 const J=["up 1 1,bi 2 4,pp 5 6,bc 7 8","mtk 1 2,bi 3 4,ar 5 6,en 7 8","pjok 1 3,aa 4 6,ski 7 8","pp 1 2,bi 3 4,ipas 5 6,fikih 7 8","mtk 1 3,ipas 4 6","qh 1 2,sbdp 3 5"].map(d=>d.split(",").map(b=>{const[k,a,z]=b.split(" ");return{k,mulai:JP[a-1],selesai:JP[z-1]+35}}));
+J.push([]); // Minggu: libur, tidak ada pelajaran
 const GURU={guru:"Pak Irfan",kardiman:"Pak Kardiman",tika:"Miss Tika",yasin:"Pak Yasin",carini:"Ibu Carini",aisyah:"Ibu Aisyah",anis:"Ibu Anis",kepala:"Bu Hj. Ropina"};
 add("kardiman","Pak Kardiman",45,-60,0xd35400,0x1d2b4a,0,true);
 add("tika","Miss Tika",0,0,0x8e44ad,0x333344,0x5b2a70);
@@ -988,8 +991,8 @@ function rapor(judul,opsi){
   say(judul||`Rapor semester ${S.sem} (sementara)`,baris.join("\n")+`\nJumlah: ${total}\nDisiplin pagi: ${S.pagi>0?"+":""}${S.pagi}\nShalat hari ini: ${S.shalat.join(", ")||"-"}\nSiang dan malam: ${S.siang>0?"+":""}${S.siang}\nTerlambat: ${S.telat} kali\nBolos: ${S.bolos||0} kali\nMain bareng teman: ${S.teman} kali\nBuku dibaca: ${S.baca}\nNama siswa: ${S.nama||"-"}\nWali kelas: Muhammad Irfan, S.Pd\nKepala madrasah: Hj. Ropina, S.Ag`,opsi);
 }
 function tidur(){
-  const lanjut=()=>{S.tasKelas=false;S.bangku=null;S.blok=0;S.jemput=false;menyusul=null;S.menit=240;S.rutin=0;S.pulang=0;S.hariIni=0;S.main=0;S.shalat=[];S.sudah=[];S.ph=0;S.en=100;S.uang+=10;atur();save();home();langkah()};
-  if(++S.hari<6)return lanjut();
+  const lanjut=()=>{S.tasKelas=false;S.bangku=null;S.blok=0;S.jemput=false;menyusul=null;S.menit=240;S.rutin=0;S.pulang=0;S.hariIni=0;S.main=0;S.shalat=[];S.sudah=[];S.ph=0;S.en=100;S.uang+=10;atur();save();home();S.hari==6?mulaiMinggu():langkah()};
+  if(++S.hari<7)return lanjut();
   S.hari=0;
   if(++S.minggu<=MINGGU)return lanjut();
   rapor(`Rapor semester ${S.sem}`,[["Mulai semester baru",()=>{S.sem++;S.minggu=1;S.nilai={};S.telat=0;S.bolos=0;S.pagi=0;S.siang=0;lanjut()}]]);
@@ -1065,7 +1068,7 @@ function traktir(h,jenis){const n=IKUT.length,total=h*n,nama=IKUT.map(k=>npc[k].
 function reset(){S={...fresh(),nama:S.nama};menyusul=null;save();ride=false;gol=false;sepeda.position.set(-24,0,28);sepeda.rotation.y=0;atur();home();bike.position.set(-27,0,28);bike.rotation.y=0;parkirAwal();resetBall();close()}
 function hud(){
   $("stat").innerHTML=`${HARI[S.hari]}, ${jam(S.menit)}<b>Rp${S.uang?S.uang+'.000':0}</b>Shalat ${S.shalat.length}/5 · Semester ${S.sem}, minggu ${S.minggu}<div id="bar"><i style="width:${S.en}%"></i></div>`;
-  const b=blok();$("goal").textContent=S.rutin<4?"Rutinitas pagi: pilih yang paling tepat":S.rutin==4?"Pamit kepada Ibu sebelum berangkat":!b?(S.menit>=1320?"Sudah pukul 22.00, waktunya tidur":"Isi waktumu dengan baik sampai pukul 22.00"):gol?"Cetak gol di lapangan":rehat()?`Istirahat sampai ${jam(b.mulai)}: main bareng teman, jajan, bola, atau ke perpustakaan${IKUT.length?` (bersama ${IKUT.map(k=>npc[k].nm).join(", ")})`:""}`:(b.k=="up"?`${jam(b.mulai)} Upacara: temui ${GURU.kepala}`:S.jemput?`${P[b.k][0]}: ${P[b.k][1]=="kardiman"?"ke halaman tengah":"naik ke Kelas 5 B lewat tangga barat"}, ${GURU[P[b.k][1]]} menunggu`:`${jam(b.mulai)} ${P[b.k][0]}: cari ${GURU[P[b.k][1]]} di Ruang Guru`);
+  const b=blok();$("goal").textContent=S.rutin<4?"Rutinitas pagi: pilih yang paling tepat":S.rutin==4?"Pamit kepada Ibu sebelum berangkat":!b?(S.menit>=1320?"Sudah pukul 22.00, waktunya tidur":(S.hari==6?"Hari Minggu: waktu bebas. Pilih kegiatan lewat tombol Minggu":"Isi waktumu dengan baik sampai pukul 22.00")):gol?"Cetak gol di lapangan":rehat()?`Istirahat sampai ${jam(b.mulai)}: main bareng teman, jajan, bola, atau ke perpustakaan${IKUT.length?` (bersama ${IKUT.map(k=>npc[k].nm).join(", ")})`:""}`:(b.k=="up"?`${jam(b.mulai)} Upacara: temui ${GURU.kepala}`:S.jemput?`${P[b.k][0]}: ${P[b.k][1]=="kardiman"?"ke halaman tengah":"naik ke Kelas 5 B lewat tangga barat"}, ${GURU[P[b.k][1]]} menunggu`:`${jam(b.mulai)} ${P[b.k][0]}: cari ${GURU[P[b.k][1]]} di Ruang Guru`);
   wallet.visible=false;if(siapUpacara)aturUpacara();
   const sky=S.menit<300||S.menit>=1090?0x0d1a38:S.menit<420?0xf3c9a0:S.menit<660?0x9fd0f5:S.menit<1020?0x8cc4f0:0xf09a6a;const gelap=room=="kota"&&S.menit>=1090;hemi.intensity=gelap?.45:.75;sun.intensity=gelap?.2:.85;sc.background.setHex(sky);sc.fog.color.setHex(sky);
 }
@@ -1179,10 +1182,10 @@ const kamDekat=(dx=4,dy=5,dz=8)=>{const p=me.position,q=R[room];let x=p.x+dx,z=p
 async function adegan(naskah,lalu){
   if(A)return;busy=true;diam();$("talk").style.display="none";
   A={spd:1};P0={...NOL};me.rotation.set(0,me.rotation.y,0);
-  if(room=="rumah"){tas.visible=false;npc.ibu.hold=true}
+  if(room=="rumah"){tas.visible=false;npc.ibu.hold=true;tahanBapak(true)}
   document.body.classList.add("adegan");kamDekat();
   try{await naskah()}catch(e){console.error(e)}
-  buang();P0={...NOL};alasY=0;pakaiMukenaSaya(false);terap();me.rotation.x=0;pintu.rotation.y=0;tas.visible=true;npc.ibu.hold=false;
+  buang();P0={...NOL};alasY=0;pakaiMukenaSaya(false);terap();me.rotation.x=0;pintu.rotation.y=0;tas.visible=true;npc.ibu.hold=false;tahanBapak(false);
   document.body.classList.remove("adegan");A=null;lalu&&lalu();
 }
 function jalankanAnimasi(dt){
@@ -1192,6 +1195,16 @@ function jalankanAnimasi(dt){
 }
 
 // --- adegan di rumah ---
+// selama adegan di rumah, Bapak berdiri di dekat jendela agar tidak menghalangi kamera
+function tahanBapak(h){const b=npc.bapak;if(!b)return;if(h&&!b.hold){b.position.set(HC-2.5,0,-6.2);b.rotation.y=0}b.hold=h}
+// percakapan dengan Bapak (isi berbeda menurut waktu)
+function bapakBicara(){
+  const m=S.menit,t=m<420?"Bapak sudah shalat Subuh di masjid dan sebentar lagi berangkat kerja. Sarapan sudah disiapkan Ibu. Jangan lupa pamit, ya.":
+    m<900?"Bapak bekerja supaya kamu bisa sekolah dan jajan. Belajar yang rajin di sekolah, Nak.":
+    m<1110?"Bapak baru selesai membetulkan sepeda dan lampu rumah. Sudah mengerjakan PR belum? Kalau ada yang sulit, tanya Bapak.":
+    "Sudah malam. Setelah shalat Isya, ayo mengulang pelajaran sebentar, lalu tidur supaya besok segar.";
+  say("Bapak",t,[["Salim, Pak",()=>say("Bapak","Semoga jadi anak yang saleh dan pintar, ya, Nak.")],["Iya, Pak",close]]);
+}
 const tengah=()=>jalan(HC-1,.3);
 function rebah(){me.position.set(HC-6,0,-2.3);me.rotation.set(-Math.PI/2,0,0);P0={...NOL,y:1.75}}
 async function berdiriDariKasur(){me.rotation.set(0,Math.PI/2,0);me.position.set(HC-3.4,0,-3);P0={...NOL}}
@@ -1362,7 +1375,7 @@ $("lewati").onclick=()=>{if(A)A.spd=1000};
 $("cepat").onclick=()=>{if(A)A.spd=A.spd>1?1:4;$("cepat").textContent=A&&A.spd>1?"Normal":"Percepat"};
 
 // ===== sepulang sekolah =====
-function pindah(r,x,z){alasY=0;go(r,x,z);A.at=null;A.ikut=false;tas.visible=r!="rumah";npc.ibu.hold=r=="rumah";me.rotation.set(0,Math.PI,0);P0={...NOL}}
+function pindah(r,x,z){alasY=0;go(r,x,z);A.at=null;A.ikut=false;tas.visible=r!="rumah";npc.ibu.hold=r=="rumah";tahanBapak(r=="rumah");me.rotation.set(0,Math.PI,0);P0={...NOL}}
 async function jalanJauh(x,z,v,t){ket(t);A.ikut=true;await jalan(x,z,v);A.ikut=false}
 async function salimIbu(t){
   const i=npc.ibu;i.position.set(HC+1,0,3);i.rotation.y=-Math.PI/2;kamera([HC,4.5,8],[HC,1.9,3]);
@@ -1803,8 +1816,69 @@ function ukLibur(next){
       ()=>{if(h){S.teman++;S.en=100}save();hud();say("Hari Minggu",(h?`Liburan seru! Kamu menghabiskan Rp${h}.000.`:"Ibu senang dibantu. Hari libur yang tenang.")+`\nUang saku Rp${S.uang?S.uang+'.000':0}, tabungan Rp${S.tab?S.tab+'.000':0}.`,[["Lanjut",()=>next()]])})}];
   say("Hari Minggu, libur sekolah",`Besok sekolah lagi. Uang saku Rp${S.uang?S.uang+'.000':0}, tabungan Rp${S.tab?S.tab+'.000':0}. Mau ke mana?`,LIBUR.map(pilih));
 }
+// ===== Hari Minggu: libur, jam berjalan lebih pelan, dan tiap kegiatan hanya memakai sebagian waktu =====
+const LIBURM=[["Wisata sejarah ke Keraton Kasepuhan Cirebon",15,150],["Bermain di Taman Ade Irma Suryani",10,90],["Piknik ke Pantai Kejawanan",20,180],["Berlibur ke Waduk Darma, Kuningan",30,240],["Wisata alam ke Linggarjati",25,210]];
+const durasi=m=>m>=60?`${Math.floor(m/60)} jam${m%60?" "+m%60+" menit":""}`:`${m} menit`;
+const dompetMinggu=()=>`Uang saku Rp${S.uang?S.uang+'.000':0}, tabungan Rp${S.tab?S.tab+'.000':0}.`;
+function mulaiMinggu(){
+  S.rutin=5;S.pulang=5;S.ph=0;S.hariIni=0;S.main=2;S.kerja=0;save();bajuSantai();hud();
+  say("Hari Minggu, libur sekolah","Tidak ada pelajaran hari ini, jadi waktumu longgar dan jam berjalan lebih pelan.\nPakai untuk shalat, membantu Ibu, kerja sambilan, olahraga, mengurus usaha dan ternak, atau liburan. Liburan hanya memakai sebagian hari, jadi masih ada waktu untuk hal lain.\nTekan tombol Minggu kapan saja untuk melihat pilihan, dan tidur kalau sudah malam.",[["Mulai hari Minggu",()=>close()]]);
+}
+const SHALAT_MINGGU=[["Subuh",2,240,360],["Dzuhur",4,720,900],["Ashar",4,900,1080],["Magrib",3,1080,1150],["Isya",4,1150,1320]];
+function shalatMinggu(){
+  const w=SHALAT_MINGGU.find(([n,,a,b])=>(S.menit|0)>=a&&(S.menit|0)<b&&!S.shalat.includes(n));
+  return w?[`Shalat ${w[0]} (15 menit)`,()=>adegan(()=>shalat(w[0],w[1]),()=>{S.shalat.push(w[0]);S.siang+=5;S.hariIni+=5;S.menit=Math.min(1320,S.menit+15);selesaiMinggu("Shalat",`Alhamdulillah, shalat ${w[0]} selesai. Shalat hari ini: ${S.shalat.length} dari 5.`)})]:null;
+}
+function menuMinggu(){
+  ukInit();
+  const sh=shalatMinggu();
+  say("Hari Minggu",`Pukul ${jam(S.menit)}. Sisa waktu hari ini ${durasi(Math.max(0,1320-(S.menit|0)))}. ${dompetMinggu()}\nUsaha dan ternak bisa diurus kapan saja lewat tombol Karir dan kandang.`,[
+    ...(sh?[sh]:[]),
+    ["Liburan (pantai, taman, dan lainnya)",liburMinggu],
+    ["Bermain atau olahraga",mainMinggu],
+    ["Kerja sambilan",kerjaMinggu],
+    ["Bantu Ibu di rumah (45 menit, gratis)",bantuMinggu],
+    ["Tidur, akhiri hari Minggu",()=>adegan(tidurMalam,()=>{close();tidur()})],
+    ["Nanti saja",()=>close()]]);
+}
+const selesaiMinggu=(judul,teks)=>{save();pindah2();hud();say(judul,teks+`\nSekarang pukul ${jam(S.menit)}. Masih ada waktu untuk kegiatan lain.`,[["Lanjut",menuMinggu]])};
+function liburMinggu(){
+  say("Liburan Minggu",`Pukul ${jam(S.menit)}. Tiap tempat hanya memakai sebagian hari. ${dompetMinggu()}`,[
+    ...LIBURM.map(([n,h,m])=>[`${n} (Rp${h}.000, ${durasi(m)})`,()=>{
+      if((S.menit|0)+m>1320)return say("Liburan Minggu",`Waktunya tidak cukup. Perjalanan ini butuh ${durasi(m)}.`,[["Pilih yang lain",liburMinggu]]);
+      if(!ukBayar(h))return say("Liburan Minggu",`Uangmu belum cukup untuk ini. ${dompetMinggu()}`,[["Pilih yang lain",liburMinggu]]);
+      save();hud();
+      adegan(()=>keTempat(n),()=>{S.teman++;S.en=100;S.menit=Math.min(1320,S.menit+m);selesaiMinggu("Liburan Minggu",`Liburan seru! Kamu menghabiskan Rp${h}.000 dan ${durasi(m)}. Tenagamu pulih.`)})}]),
+    ["Kembali",menuMinggu]]);
+}
+function mainMinggu(){
+  say("Bermain atau olahraga",`Pukul ${jam(S.menit)}. Tiap kegiatan memakai 45 menit.`,[
+    ...PERMAINAN.map(([n,f])=>[n,()=>{
+      if((S.menit|0)+45>1320)return say("Bermain",`Hari sudah terlalu malam. Waktunya istirahat.`,[["Kembali",menuMinggu]]);
+      adegan(f,()=>{S.teman++;S.en=Math.max(40,S.en-10);S.menit=Math.min(1320,S.menit+45);selesaiMinggu("Bermain",`Seru sekali! Bermain dan berolahraga itu menyehatkan.`)})}]),
+    ["Kembali",menuMinggu]]);
+}
+function kerjaMinggu(){
+  const pil=[...KERJA].sort(()=>Math.random()-.5).slice(0,4);
+  say("Kerja sambilan","Banyak pekerjaan yang boleh dilakukan anak rajin. Tiap pekerjaan memakai 1 jam, upahnya masuk ke uang sakumu.",[
+    ...pil.map(([n,u,t])=>[`${n} (Rp${u}.000)`,()=>{
+      if((S.menit|0)+60>1320)return say("Kerja sambilan","Hari sudah terlalu malam.",[["Kembali",menuMinggu]]);
+      adegan(async()=>{pindah("kota",-34,-22);kamDekat(3,4,6);ket(n);await pose({b:.5,al:-.9,ar:-.9},.5);await tunggu(2);await pose({},.3)},
+        ()=>{S.uang+=u;S.kerja++;S.siang+=10;S.hariIni+=10;S.en=Math.max(20,S.en-15);S.menit=Math.min(1320,S.menit+60);selesaiMinggu("Kerja sambilan",`+10 Rajin! Upahmu Rp${u}.000. ${t}\n${dompetMinggu()}`)})}]),
+    ["Kembali",menuMinggu]]);
+}
+function bantuMinggu(){
+  if((S.menit|0)+45>1320)return say("Ibu","Sudah malam, Nak. Istirahat saja.",[["Kembali",menuMinggu]]);
+  adegan(async()=>{pindah("rumah",HC,1);ket("Membantu Ibu membersihkan rumah dan memasak");await tunggu(2)},
+    ()=>{S.siang+=10;S.hariIni+=10;S.menit=Math.min(1320,S.menit+45);selesaiMinggu("Ibu","+10 Terima kasih sudah membantu, Nak. Ibu senang.")});
+}
+const _actMinggu=act;
+act=function(){if(!busy&&S.hari==6&&near==npc.ibu&&room=="rumah")return menuMinggu();_actMinggu()};
+const tombolMinggu=document.createElement("button");tombolMinggu.textContent="Minggu";tombolMinggu.style.display="none";$("btns").prepend(tombolMinggu);
+tombolMinggu.onclick=()=>{if(!busy&&!A){busy=true;menuMinggu()}};
+const _hudMinggu=hud;hud=function(){_hudMinggu();tombolMinggu.style.display=S.hari==6?"":"none"};
 const _tidur=tidur;
-tidur=function(){const sabtu=S.hari==5;ukBonus(()=>sabtu?ukLibur(()=>_tidur()):_tidur())};
+tidur=function(){ukBonus(()=>_tidur())};
 
 // ===== bolos sekolah: dari rumah, orang tua tahu dari telepon wali kelas =====
 const BOLOS=[["Main PlayStation di rental PS",10,0],["Jalan-jalan ke mall",20,0],["Keliling kota naik sepeda",0,1],["Nongkrong di Taman Ade Irma Suryani",10,1],["Ke tempat wisata: Pantai Kejawanan",20,1],["Ke tempat wisata: Waduk Darma, Kuningan",30,1]];
@@ -2250,6 +2324,7 @@ function act(){
   if(S.rutin==4&&near==npc.ibu)return pamit();if(near==target()){const b=blok();if(!b)return nasihati(pulang);if(!b)return say("Ibu","Sudah pulang? Istirahat dulu, besok sekolah lagi.",[["Tidur",()=>adegan(tidurMalam,()=>{close();tidur()})]]);return b.k=="up"||S.jemput?ajar():jemput()}
   if(near.jual)return belanja(near);
   if(near==npc.ibu&&S.nasihat.length)return nasihati();
+  if(near==npc.bapak)return bapakBicara();
   if(near.kata)return say(near.nm,near.kata[Math.random()*near.kata.length|0]);
   if(near==npc.kantin)return menu();
   const chat={guru:"Jangan lupa belajar, ya.",kepala:"Selamat datang di MI Islamiyah Purwawinangun. Rajin dan jujur, ya.",kantin:"Gorengannya masih hangat, lho.",raka:"Kapan-kapan main bola lagi!",sinta:"Hati-hati kalau menyeberang.",ibu:"Jangan pulang terlalu sore.",pasar:"Mampir ke Pasar Celancang, Nak. Sayurnya segar-segar."};
@@ -2443,7 +2518,7 @@ const _lifeRamai=life;
 life=function(dt){_lifeRamai(dt);hidupRamai(dt)};
 // ===== karir merintis: jualan sampai miliarder (uang dalam ribuan) =====
 // [nama, biaya buka, untung dasar, amanah minimal, lebar, tinggi, warna]
-const USAHA=[["Lapak Gorengan",10,8,0],["Toko Sendiri",100,45,50,9,6,0x4f86a8],["Minimarket",600,220,60,13,7,0xd23b3b],["Peternakan Maju",3000,900,65,15,5,0x8fae6b],["Mall",20000,5000,70,22,14,0x9db8d2],["Hotel",100000,22000,75,16,30,0xd8b4a0]];
+const USAHA=[["Lapak Gorengan",10,8,0,6,4,0xe0a43b],["Toko Sendiri",100,45,50,9,6,0x4f86a8],["Minimarket",600,220,60,13,7,0xd23b3b],["Peternakan Maju",3000,900,65,15,5,0x8fae6b],["Mall",20000,5000,70,22,14,0x9db8d2],["Hotel",100000,22000,75,16,30,0xd8b4a0]];
 const B=()=>S.bisnis||(S.bisnis={kas:0,amanah:60,punya:[0,0,0,0,0,0],hari:""});
 const rp=n=>"Rp"+Math.round(n*1000).toLocaleString("id-ID");
 const geser=n=>B().amanah=Math.max(0,Math.min(100,B().amanah+n));
@@ -2451,13 +2526,13 @@ const kunciHari=()=>[S.sem,S.minggu,S.hari].join("-");
 // jenis bangunan di atas tanah: [nama, biaya, untung per hari, amanah, lebar, tinggi, warna]
 const PROYEK=[["Perluasan Peternakan",2000,700,0,18,5,0x8fae6b],["Kantor",5000,1600,0,14,12,0x9db8d2],["Perusahaan",15000,5000,0,20,10,0xa9a9bd],["Masjid Wakaf",10000,0,15,14,8,0xf3efe0],["Rumah Beasiswa",8000,0,12,14,7,0xf2d9a7],["Perkebunan",3000,900,0,6,4,0xb98a4a],["Perikanan",4000,1200,0,6,4,0x4f86a8],["Rumah Mewah",12000,0,0,18,9,0xfff4dc]];
 const petakKu=()=>B().lahan||(B().lahan=[]);
-let PETAK=null;const PATOK=[],PROY={};
-const petak=()=>PETAK||(PETAK=[-120,-90,-60,-30,0,30,60,90,120].filter(x=>!walls.some(a=>x+13>a[0]&&x-13<a[1]&&172>a[2]&&154<a[3])));
+const PATOK=[],PROY={};
+const petak=()=>[0,0,0,0,0,0];
 function tanah(){
   const l=petakKu(),harga=2000*(l.length+1),kosong=l.indexOf(-1);
   const tolak=t=>say("Tanah",t,[["Kembali",tanah]]);
   say("Tanah & Bangunan",`${info()}\nTanah: ${l.length} petak, kosong: ${l.filter(j=>j<0).length}`,[
-    [`Beli tanah - ${rp(harga)}`,()=>{if(l.length>=petak().length)return tolak("Semua petak sudah jadi milikmu.");if(B().kas<harga)return tolak("Kas belum cukup.");B().kas-=harga;l.push(-1);save();gedung();tolak("Alhamdulillah, tanah dibeli. Letaknya di sisi selatan, di luar jalan lingkar.")}],
+    [`Beli tanah - ${rp(harga)}`,()=>{if(l.length>=petak().length)return tolak("Semua petak sudah jadi milikmu.");if(!cariSlot("t"+l.length,24,10))return tolak("Tidak ada lahan kosong lagi di kota.");if(B().kas<harga)return tolak("Kas belum cukup.");B().kas-=harga;l.push(-1);save();gedung();tolak("Alhamdulillah, tanah dibeli. Letaknya di belakang jalan lingkar. Cari di Peta (titik hijau).")}],
     ...PROYEK.map(([nm,biaya,,amanah],j)=>[`Bangun ${nm} - ${rp(biaya)}`,()=>{
       if(kosong<0)return tolak("Beli tanah dulu.");
       if(!j&&!B().punya[3])return tolak("Buka Peternakan Maju dulu.");
@@ -2465,20 +2540,41 @@ function tanah(){
       B().kas-=biaya;l[kosong]=j;geser(amanah);save();gedung();tolak(`${nm} selesai dibangun!`);
     }]),["Kembali",karir]]);
 }
+// ===== gedung usaha & tanah: berdiri di jalur belakang jalan lingkar, tampil di peta mini dan peta besar =====
+const MILIK={},SLOTU={};
+const slotSimpan=()=>{const b=B();return b.slot||(b.slot={})};
+function cariSlot(key,w,d){
+  if(SLOTU[key])return SLOTU[key];
+  const W=w+4,D=d+2,simpan=slotSimpan();
+  const catat=(x,z)=>{walls.push([x-W/2,x+W/2,z-D/2,z+D/2]);return SLOTU[key]={x,z,face:z>0?-1:1}};
+  if(simpan[key]){const[x,z]=simpan[key];return catat(x,z)}
+  const bebas=(x,z)=>!walls.some(a=>x+W/2>a[0]&&x-W/2<a[1]&&z+D/2>a[2]&&z-D/2<a[3])&&!JALAN.some(([jx,jz,jw,jd])=>x+W/2>jx-jw/2&&x-W/2<jx+jw/2&&z+D/2>jz-jd/2&&z-D/2<jz+jd/2);
+  const calon=[];for(const z of[D/2+147.2,-(D/2+147.2)])for(let x=-150+w/2;x<=150-w/2;x+=2)calon.push([x,z]);
+  calon.sort((a,b)=>Math.hypot(a[0]+38,a[1]-40)-Math.hypot(b[0]+38,b[1]-40));
+  for(const[x,z]of calon)if(bebas(x,z)){simpan[key]=[x,z,W,D];return catat(x,z)}
+  return null;
+}
+const JENIS_USAHA=["resto","toko","toko","ternakg","toko","hotel"],JENIS_PROYEK=["ternakg","ofis","ofis","kelasl","kelasl","ternakg","ternakg","rumahw"];
+// mendirikan gedung beserta pintu masuk yang bisa dimasuki
+function dirikan(s,w,d,h,c,judul,jenis){
+  const n=sc.children.length;
+  building(s.x,s.z,w,d,h,c,judul,s.face);SEMUA.pop();
+  pintuMasuk(s.x,s.z+s.face*(d/2+1.5),jenis,judul,s.face);
+  const dr=doors[doors.length-1];dr.milik=true;
+  return{meshes:sc.children.slice(n),x:dr.position.x,z:dr.position.z,tx:dr.balik[0],tz:dr.balik[1],bx:s.x,bz:s.z,w,d,milik:true};
+}
 function gambarLahan(){
-  const l=S.bisnis&&S.bisnis.lahan||[],baru=f=>{const n=sc.children.length;f();return sc.children.slice(n)},lihat=(a,v)=>a.forEach(m=>m.visible=v);
-  petak().forEach((x,i)=>{
-    if(i<l.length&&!PATOK[i])PATOK[i]=baru(()=>box(24,.1,16,0x9b7b4f,x,.1,163));
-    lihat(PATOK[i]||[],i<l.length);
-    PROYEK.forEach(([nm,,,,w,h,c],j)=>{const k=i+"-"+j;
-      if(l[i]===j&&!PROY[k])PROY[k]=baru(()=>{
-        const kebun=nm=="Perkebunan",ikan=nm=="Perikanan";
-        building(kebun||ikan?x-8:x,163,w,10,h,c,nm.toUpperCase(),-1);
-        if(kebun)for(let a=0;a<4;a++)for(let b=0;b<4;b++){box(.3,1,.3,0x6b4a2f,x-2+a*3.4,.6,157+b*3.8);box(1.8,1.4,1.8,0x2f7a3d,x-2+a*3.4,1.7,157+b*3.8)}
-        if(ikan)for(const b of[158.5,167]){box(14,.3,7,0x6b4a2f,x+4,.2,b);box(13,.1,6,0x3b8ed0,x+4,.4,b)}
-      });
+  const l=S.bisnis&&S.bisnis.lahan||[],lihat=(a,v)=>a.forEach(m=>m.visible=v);
+  for(let i=0;i<l.length;i++){
+    const s=cariSlot("t"+i,24,10);if(!s)continue;
+    if(!PATOK[i]){const n=sc.children.length;box(24,.1,10,0x9b7b4f,s.x,.1,s.z);PATOK[i]=sc.children.slice(n)}
+    lihat(PATOK[i],true);
+    PROYEK.forEach(([nm,,,,w,h,c],j)=>{const k=i+"-"+j,kunci="t"+k;
+      if(l[i]===j&&!PROY[k]){const g=dirikan(s,w,8,h,c,nm.toUpperCase()+" "+(S.nama||"").toUpperCase(),JENIS_PROYEK[j]);
+        PROY[k]=g.meshes;MILIK[kunci]=Object.assign(g,{k:kunci,nm:nm+" milikmu",cek:()=>(S.bisnis&&S.bisnis.lahan||[])[i]===j})}
       lihat(PROY[k]||[],l[i]===j)});
-  });
+  }
+  for(let i=l.length;i<PATOK.length;i++)lihat(PATOK[i]||[],false);
 }
 // tamat: miliarder, lulus sekolah, dan tetap amanah
 function cekTamat(){
@@ -2489,16 +2585,16 @@ function cekTamat(){
   return true;
 }
 const info=()=>`Syarat tamat: kas Rp1 miliar, lulus sekolah (selesaikan 2 semester), amanah 75.\nKas usaha: ${rp(B().kas)}\nAmanah: ${B().amanah}/100\nKebugaran: ${Math.round(S.bugar||0)}/100 (untung +${Math.round((S.bugar||0)/5)}%)\nTarget miliarder: ${rp(1e6)}`+(B().kas>=1e6?"\n🏆 Kamu sudah MILIARDER!":"");
-const GEDUNG={};
 function gedung(){
+  const b=S.bisnis;if(!b)return;
+  for(const[k,v]of Object.entries(slotSimpan()))if(!SLOTU[k]&&v.length>3){walls.push([v[0]-v[2]/2,v[0]+v[2]/2,v[1]-v[3]/2,v[1]+v[3]/2]);SLOTU[k]={x:v[0],z:v[1],face:v[1]>0?-1:1}}
   USAHA.forEach(([nm,,,,w,h,c],i)=>{
-    const ada=!!(S.bisnis&&S.bisnis.punya[i]);
-    if(ada&&w&&!GEDUNG[i]){
-      for(let x=-120;x<=120;x+=30){const z=-163;
-        if(walls.some(a=>x+w/2+2>a[0]&&x-w/2-2<a[1]&&z+9>a[2]&&z-9<a[3]))continue;
-        const n=sc.children.length;building(x,z,w,12,h,c,nm.toUpperCase()+" "+(S.nama||"").toUpperCase(),1);GEDUNG[i]=sc.children.slice(n);break}
-    }
-    (GEDUNG[i]||[]).forEach(m=>m.visible=ada);
+    const jml=b.punya[i]||0;
+    if(w)for(let n=0;n<jml;n++){const kunci="u"+i+"-"+n;
+      if(!MILIK[kunci]){const s=cariSlot(kunci,w,8);if(!s)continue;
+        const g=dirikan(s,w,8,h,c,nm.toUpperCase()+(n?" "+(n+1):"")+" "+(S.nama||"").toUpperCase(),JENIS_USAHA[i]);
+        MILIK[kunci]=Object.assign(g,{k:kunci,nm:nm+(n?" cabang "+(n+1):"")+" milikmu",cek:()=>((S.bisnis&&S.bisnis.punya[i])||0)>n})}}
+    for(const m of Object.values(MILIK))if(m.k.startsWith("u"+i+"-")){const v=m.cek();m.meshes.forEach(x=>x.visible=v)}
   });
   gambarLahan();
 }
@@ -2537,7 +2633,7 @@ function buka(){
     const tolak=i&&!b.punya[i-1]?`Buka ${USAHA[i-1][0]} dulu.`:b.amanah<syarat?`Butuh amanah ${syarat}. Jujurlah dalam berusaha.`:b.kas<biaya?"Kas belum cukup.":"";
     if(tolak)return say("Karir",tolak,[["Kembali",buka]]);
     b.kas-=biaya;b.punya[i]++;save();gedung();
-    say("Alhamdulillah",`${nm} resmi dibuka!`+(i?" Lihat gedungnya di sisi utara, di luar jalan lingkar.":""),[["Kembali",karir]]);
+    say("Alhamdulillah",`${nm} resmi dibuka!`+" Gedungnya berdiri di belakang jalan lingkar. Cari di Peta (titik hijau), lalu pilih Antar.",[["Kembali",karir]]);
   }]),["Kembali",karir]]);
 }
 // wajib: shalat lima waktu dan sekolah. Kalau ditinggal, nilai dikurangi.
@@ -2620,7 +2716,8 @@ let tandaPeta=null;
 const petaBesar=document.createElement("div");
 petaBesar.style.cssText="position:fixed;inset:0;z-index:50;display:none;overflow:auto;background:#10202bf2;color:#fff;text-align:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px))";
 document.body.appendChild(petaBesar);
-const tempat=()=>{const t={};for(const d of doors)if(d.room=="kota"&&!t[d.to])t[d.to]={k:d.to,nm:R[d.to].nm,x:d.position.x,z:d.position.z};return Object.values(t)};
+const tempatDasar=()=>{const t={};for(const d of doors)if(d.room=="kota"&&!d.milik&&!t[d.to])t[d.to]={k:d.to,nm:R[d.to].nm,x:d.position.x,z:d.position.z};return Object.values(t)};
+const tempat=()=>{const L=tempatDasar();for(const m of Object.values(MILIK))if(m.cek())L.push(m);return L};
 function tutupPeta(){petaBesar.style.display="none";busy=false}
 function bukaPeta(){
   if(busy||A)return;busy=true;
@@ -2631,15 +2728,16 @@ function bukaPeta(){
   const gambar=()=>{
     g.fillStyle="#3c5c38";g.fillRect(0,0,600,600);
     for(const[warna,list]of[["#555b63",JALAN],["#c9c3b6",blocks.filter(b=>b[0]<250)]]){g.fillStyle=warna;for(const[x,z,w,d]of list)g.fillRect(...at(x-w/2,z-d/2),w*k,d*k)}
+    for(const t of daftar)if(t.milik){g.fillStyle="#35d07f";g.fillRect(...at(t.bx-t.w/2,t.bz-t.d/2),Math.max(t.w*k,8),Math.max(t.d*k,8))}
     g.font="bold 13px sans-serif";g.textAlign="center";
-    daftar.forEach((t,i)=>{const[x,y]=at(t.x,t.z),pilih=tandaPeta&&tandaPeta.k==t.k;g.fillStyle=pilih?"#ff4fa3":"#ffc933";g.beginPath();g.arc(x,y,pilih?10:8,0,7);g.fill();g.fillStyle="#123";g.fillText(i+1,x,y+4.5)});
+    daftar.forEach((t,i)=>{const[x,y]=at(t.x,t.z),pilih=tandaPeta&&tandaPeta.k==t.k;g.fillStyle=pilih?"#ff4fa3":t.milik?"#35d07f":"#ffc933";g.beginPath();g.arc(x,y,pilih?10:8,0,7);g.fill();g.fillStyle="#123";g.fillText(i+1,x,y+4.5)});
     if(room=="kota"){g.fillStyle="#35a7ff";g.beginPath();g.arc(...at(me.position.x,me.position.z),8,0,7);g.fill();g.fillStyle="#fff";g.fillText("Kamu",...at(me.position.x,me.position.z-9))}
   };
   petaBesar.innerHTML="";
-  const judul=document.createElement("div");judul.textContent="Peta: pilih nomor tempat yang dicari";judul.style.marginBottom="8px";
+  const judul=document.createElement("div");judul.textContent="Peta: pilih nomor tempat yang dicari (hijau = usahamu)";judul.style.marginBottom="8px";
   const daftarEl=document.createElement("div");
-  daftar.forEach((t,i)=>daftarEl.appendChild(tbl(`${i+1}. ${t.nm}`,()=>{tandaPeta=t;antar.style.display="";antar.textContent="Antar ke "+t.nm;gambar()})));
-  antar=tbl("",()=>{const d=doors.find(d=>d.room==tandaPeta.k&&d.to=="kota");if(!d)return;if(ride){judul.textContent="Turun dari kendaraan dulu, baru bisa diantar.";return}tutupPeta();tandaPeta=null;go("kota",d.tx,d.tz)});
+  daftar.forEach((t,i)=>daftarEl.appendChild(tbl(`${i+1}. ${t.milik?"🏪 ":""}${t.nm}`,()=>{tandaPeta=t;antar.style.display="";antar.textContent="Antar ke "+t.nm;gambar()})));
+  antar=tbl("",()=>{const d=tandaPeta.tx!=null?{tx:tandaPeta.tx,tz:tandaPeta.tz}:doors.find(d=>d.room==tandaPeta.k&&d.to=="kota");if(!d)return;if(ride){judul.textContent="Turun dari kendaraan dulu, baru bisa diantar.";return}tutupPeta();tandaPeta=null;go("kota",d.tx,d.tz)});
   antar.style.display="none";antar.style.background="#ffc933";
   petaBesar.append(judul,c,daftarEl,antar,tbl("Tutup",tutupPeta));petaBesar.style.display="block";gambar();
 }
@@ -2648,6 +2746,7 @@ const tombolPeta=document.createElement("button");tombolPeta.textContent="Peta";
 const _minimap=minimap;
 minimap=function(){
   _minimap();
+  if(room=="kota"){const P=me.position,kk=1.1;mg.fillStyle="#35d07f";for(const m of Object.values(MILIK))if(m.cek()){const x=75+(m.bx-m.w/2-P.x)*kk,y=75+(m.bz-m.d/2-P.z)*kk;if(x>-30&&x<180&&y>-30&&y<180)mg.fillRect(x,y,Math.max(m.w*kk,4),Math.max(m.d*kk,4))}}
   if(!tandaPeta||room!="kota")return;
   let x=(tandaPeta.x-me.position.x)*1.1,y=(tandaPeta.z-me.position.z)*1.1;const d=Math.hypot(x,y);
   if(d<5){tandaPeta=null;return}
@@ -3092,7 +3191,7 @@ function loop(now){
     if(B.x<-64.8&&Math.abs(B.z+51)<3.5&&B.x>-69){resetBall();if(gol)beres(95)}
     else if(B.x<-69||B.x>-22||B.z>-39.3||B.z<-63)resetBall();
   }
-  if(!busy){const m=S.menit|0;S.menit=Math.min(1320,S.menit+dt*WAKTU);if((S.menit|0)!=m)hud();
+  if(!busy){const m=S.menit|0;S.menit=Math.min(1320,S.menit+dt*(S.hari==6?WAKTU_MINGGU:WAKTU));if((S.menit|0)!=m)hud();
     const r=rehat();if(r!==rh0){const was=rh0;rh0=r;atur();hud();if(was&&!r){bel()}}}
   step+=speed*dt*1.4;if(!A){swing(me,ride?0:speed?Math.sin(step)*.8:0);me.limbs[2].rotation.z=me.limbs[3].rotation.z=0;me.position.y=ride?.45:0}
   me.visible=!naikMobil();
@@ -3278,7 +3377,7 @@ function srgPakai(o,hr,lima){
 let srgHari=-1;
 function srgTerapkan(){
   const hr=S.hari|0;if(hr===srgHari)return;srgHari=hr;
-  const lima=new Set(stu.map(a=>a[0]));
+  const lima=new Set(SISWA.map(a=>a[0])); // semua 18 murid kelas 5 B, termasuk Fahrizal dan Alina
   srgPakai(me,hr,true);
   for(const k in npc){const o=npc[k];if(k.startsWith("s_")||lima.has(o.nm))srgPakai(o,hr,lima.has(o.nm))}
   siswa.forEach(w=>srgPakai(w.o,hr,Math.abs(w.o.position.z-KOLOM[4])<.01));
@@ -4312,7 +4411,7 @@ function lAngkot(){
   }
 }
 function naikAngkot(t,d){
-  const pintu=doors.find(x=>x.room==t.k&&x.to=="kota");
+  const pintu=t.tx!=null?{tx:t.tx,tz:t.tz}:doors.find(x=>x.room==t.k&&x.to=="kota");
   if(!pintu)return;
   if(d<25)return notif("🚐 "+t.nm+" sudah dekat. Jalan kaki saja, ya.");
   if(S.uang+(S.tab||0)<3)return notif("🚐 Uangmu kurang untuk ongkos angkot (Rp3.000).");
