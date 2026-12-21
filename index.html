@@ -4728,6 +4728,175 @@ life=function(dt){
     if(u.tk>0){u.tk-=dt;const kc=npc["p_"+k];if(kc){kc.limbs[3].rotation.x=-.9+Math.sin(kc.t*8)*.3;kc.limbs[2].rotation.x=-.6}}
   }
 };
+// ===== Kantor Pusat: satu kantor milik pemain, karyawan mengurus semua usaha =====
+const GAJI_PUSAT=10,RAMAI=1.25; // gaji semua staf per hari (ribu), dan tambahan untung dari promosi
+const dataPusat=()=>S.pusat||(S.pusat={dana:0,gajiHari:"",lapor:""});
+const PS=makeRoom("pusat","Kantor Pusat",80,20,16,"#b9a189",0xdfe8e0);
+for(const x of[-6,0,6]){solid(PS+x,-3,3,1.2,1.3,0x8b5a2b);box(1.1,.8,.1,0x222222,PS+x,1.75,-3.2)}
+shelf(PS-6,-7,4);shelf(PS+6,-7,4);
+[["Bu Manajer",0,0x8e44ad,0x5b2a70],["Pak Gudang",-6,0xd35400,0],["Pak Ternak",6,0x6b7f3a,0]].forEach(([nm,x,c,h],i)=>{
+  const o=add("kp"+i,nm,PS+x,-4.4,c,0x333a44,h,!h,"pusat",null);o.kantor=true;o.r=4});
+let gPusat=null;
+function pasangPusat(){
+  if(gPusat)return;gedung();
+  const s=cariSlot("pusat",16,8);if(!s)return;
+  gPusat=dirikan(s,16,8,11,0x2a7f8f,"KANTOR PUSAT "+(S.nama||"").toUpperCase(),"pusat");
+  MILIK.pusat=Object.assign(gPusat,{k:"pusat",nm:"Kantor Pusat milikmu",cek:()=>true});
+  door("pusat",PS,6.8,"kota",gPusat.tx,gPusat.tz,0,"Keluar");box(2.6,4,.2,0x6b4226,PS,2,7.75);
+}
+// pekerjaan harian staf; setiap bagian hanya berjalan bila memang masih perlu
+function urusSemua(){
+  const P=dataPusat(),b=B(),hr=kunciHari(),hasil=[];
+  if(P.gajiHari!=hr){
+    if(P.dana<GAJI_PUSAT)return`Dana kantor kurang untuk gaji staf (${rp(GAJI_PUSAT)} per hari). Tambah dana dulu, Bos.`;
+    P.dana-=GAJI_PUSAT;P.gajiHari=hr;geser(1);hasil.push(`Gaji staf ${rp(GAJI_PUSAT)} dibayar.`);
+  }
+  const bayar=c=>P.dana>=c&&(P.dana-=c,true);
+  const lauk=stokDapur();if(lauk)hasil.push(lauk);
+  // 1. lengkapi stok barang
+  const dasar=dasarHarian();
+  if(dasar>0){
+    const s=b.stok??60,biaya=n=>Math.max(2,Math.round(dasar*.003*n));
+    let n=Math.ceil(100-s);while(n>0&&biaya(n)>P.dana)n--;
+    if(n>0){const c=biaya(n);bayar(c);b.stok=Math.min(100,s+n);hasil.push(`Stok diisi sampai ${Math.round(b.stok)}% (${rp(c)}).`)}
+    if((b.stok??60)<99)hasil.push("Stok belum penuh, dana kurang.");
+  }
+  // 2. pakan, beri makan, dan panen ternak
+  const t=ternak(),G=gudang(),hh=hariIniKunci();let beli=0,makan=0,lahir=0,panen=0,kurang=0;
+  for(const k in HEWAN){
+    const H=HEWAN[k],lapar=t[k].filter(h=>h.hariMakan!=hh).length;
+    let n=Math.max(0,lapar-G.pakan[k]);
+    while(n>0&&P.dana>=H.pakan){P.dana-=H.pakan;G.pakan[k]++;beli+=H.pakan;n--}
+    kurang+=n;
+    const r=beriMakan(k,t[k].slice());makan+=r.makan;lahir+=r.lahir;
+    if(H.hasil)for(const h of t[k])if(h.hariMakan==hh&&h.hariPanen!=hh){h.hariPanen=hh;G.hasil[k]++;panen++}
+  }
+  if(makan)hasil.push(`${makan} hewan diberi makan${beli?` (beli pakan ${rp(beli)})`:""}${lahir?`, lahir ${lahir} anak`:""}.`);
+  if(kurang)hasil.push(`${kurang} hewan belum makan, dana pakan kurang.`);
+  let jual=0;for(const k in HEWAN)if(HEWAN[k].hasil){jual+=(G.hasil[k]||0)*HEWAN[k].hasil;G.hasil[k]=0}
+  if(jual){b.kas+=jual;hasil.push(`${panen?"Hasil ternak dipanen dan":"Simpanan hasil ternak"} dijual ${rp(jual)}.`)}
+  // 3. lapak gorengan (bila belum punya karyawan lapak sendiri)
+  if(b.punya[0]&&!b.karyawan&&b.lapakHari!=hr){
+    const sisa=b.sisaHari==hr?b.sisa:5,u=sisa*2.4*b.punya[0]*tempatLapak()[1]*RAMAI;
+    b.kas+=u;b.lapakHari=hr;tutupLapak();hasil.push(`Lapak gorengan laku, untung ${rp(u)}.`);
+  }
+  // 4. jalankan toko dan usaha lainnya
+  if(dasar>0&&b.hari!=hr){
+    const u=dasar*1.1*(.4+b.amanah/100)*(1+(S.bugar||0)/500)*faktorStok()*RAMAI;
+    b.kas+=u;b.hari=hr;pakaiStok();hasil.push(`Usaha ramai berkat promosi, untung ${rp(u)}.`);
+  }
+  P.lapor=hasil.join("\n")||"Semua urusan hari ini sudah beres.";
+  save();hud();return P.lapor;
+}
+const infoPusat=()=>`Dana kantor: ${rp(dataPusat().dana)}\nUang saku: ${rp(S.uang)} · Kas usaha: ${rp(B().kas)}\nIkan di dapur rumah: ${dataPusat().lauk||0} porsi`;
+function menuPusat(pesan){
+  const P=dataPusat();
+  say("Bu Manajer",(pesan||`Selamat datang, Bos ${S.nama||""}! Serahkan dananya, kami yang urus semuanya. Selama dana cukup, staf bekerja otomatis setiap akhir hari.`)+`\n\n${infoPusat()}`,[
+    ["Kasih dana ke kantor",()=>pilihDana()],["Urus semua sekarang",()=>{const l=urusSemua();if(dataPusat().gajiHari!=kunciHari())return menuPusat(l);close();lihatKerja(()=>menuPusat(l))}],
+    ["Lihat karyawan bekerja",()=>{close();lihatKerja(()=>menuPusat())}],
+    ["Laporan terakhir",()=>menuPusat(P.lapor||"Belum ada laporan.")],["Ambil untung dari kas usaha",ambilUntung],["Tutup",close]]);
+}
+function pilihDana(){
+  const P=dataPusat(),b=B();S.bank=S.bank||0;
+  const sumber=[["uang saku",()=>S.uang,n=>S.uang-=n],["kas usaha",()=>b.kas,n=>b.kas-=n],["tabungan bank",()=>S.bank,n=>S.bank-=n]];
+  const kasih=([nm,isi,kurangi],n)=>()=>{kurangi(n);P.dana+=n;const l=stokDapur();save();hud();menuPusat(`Terima kasih, Bos. ${rp(n)} dari ${nm} sudah kami terima.`+(l?"\n"+l:""))};
+  const op=[];
+  for(const x of sumber){const[nm,isi]=x;
+    for(const n of[10,100])if(isi()>n)op.push([`${rp(n)} dari ${nm}`,kasih(x,n)]);
+    if(isi()>0)op.push([`Semua ${nm} (${rp(isi())})`,kasih(x,isi())])}
+  say("Bu Manajer",`Mau kasih dana dari mana, Bos?\n\n${infoPusat()}`+(op.length?"":"\nBelum ada uang yang bisa diserahkan."),[...op,["Kembali",()=>menuPusat()]]);
+}
+function ambilUntung(){
+  const b=B(),n=Math.floor(b.kas);
+  if(n<1)return menuPusat("Kas usaha masih kosong, Bos.");
+  say("Bu Manajer",`Kas usaha ${rp(b.kas)}. Ambil berapa ke uang saku?`,[...[...new Set([10,100,n])].filter(x=>x<=n).map(x=>[rp(x),()=>{b.kas-=x;S.uang+=x;save();hud();menuPusat(`${rp(x)} sudah masuk ke uang saku.`)}]),["Kembali",()=>menuPusat()]]);
+}
+const _actPusat=act;
+act=function(){if(!busy&&near&&near.kantor)return menuPusat();_actPusat()};
+const _hudPusat=hud;
+hud=function(){_hudPusat();pasangPusat()};
+const _tidurPusat=tidur;
+tidur=function(){
+  const P=S.pusat;
+  if(!P||P.dana<=0&&P.gajiHari=="")return _tidurPusat();
+  say("Laporan Kantor Pusat",urusSemua()+`\nSisa dana kantor: ${rp(P.dana)}.`,[["Lanjut",()=>{close();_tidurPusat()}]]);
+};
+pasangPusat();
+// ===== lauk ikan di rumah: dibelikan karyawan =====
+const HARGA_LAUK=5,MAKS_LAUK=5;
+function stokDapur(){ // lengkapi sampai 5 porsi selama dana cukup
+  const P=dataPusat();P.lauk=P.lauk||0;
+  const n=Math.min(MAKS_LAUK-P.lauk,Math.floor(P.dana/HARGA_LAUK));
+  if(n<=0)return"";
+  P.dana-=n*HARGA_LAUK;P.lauk+=n;return`Karyawan belanja ${n} porsi ikan ke dapur rumah (${rp(n*HARGA_LAUK)}).`;
+}
+const bIkan=tombol("Makan ikan",()=>{
+  const P=S.pusat;if(busy||A||!P||!(P.lauk>0))return;
+  P.lauk--;S.en=100;S.menit=Math.min(1320,S.menit+20);save();hud();
+  adegan(async()=>{kursiMakan();tas.visible=false;ket("Bismillah, makan ikan yang dibelikan karyawan");const isi=hidangan(HC+4.4,-4.3,0xc9a06a);await keKursi();await suap(isi,4)},
+    ()=>say("Makan",`Alhamdulillah, kenyang. Tenagamu penuh. Sisa ikan di dapur: ${P.lauk} porsi.`));
+});
+// ===== bos turun langsung: tetap bisa memberi makan walau karyawan sudah =====
+const _urusPusat=urusHewan;
+urusHewan=function(o,pesan){
+  _urusPusat(o,pesan);
+  const k=o.hewan,H=HEWAN[k],h=ternak()[k][o.no];if(!h||h.hariMakan!=hariIniKunci())return;
+  const b=document.createElement("button");b.textContent="Kasih camilan sendiri (1 pakan)";
+  b.onclick=()=>{const G=gudang();if(G.pakan[k]<1)return urusHewan(o,"Stok pakan habis. Kasih dana ke kantor atau beli di Toko Ternak.");
+    G.pakan[k]--;S.menit=Math.min(1320,S.menit+5);save();hud();urusHewan(o,`${H.nm}mu senang diberi camilan langsung oleh Bos.`)};
+  $("opts").insertBefore(b,$("opts").lastChild);
+};
+// ===== animasi karyawan =====
+function pekerja(baju,isi){ // karyawan yang membawa kardus atau karung
+  const g=human(baju,0x333a44,"",0,false);g.scale.setScalar(.9);
+  g.bawa=box(.9,.65,.65,isi,0,1.75,.7,g);g.visible=false;return g;
+}
+function gerak(g,x,z,t,bawa){ // letakkan karyawan, ayunkan kaki, angkat barang bila membawa
+  g.position.set(x,0,z);swing(g,t===null?0:Math.sin(t*8)*.6);g.bawa.visible=bawa;
+  if(bawa)g.limbs[2].rotation.x=g.limbs[3].rotation.x=-1.25;
+}
+const aktor=pekerja(0x16a085,0xc9a06a);
+const sorot=(a,b)=>{kamera(a,b);cam.position.set(...a)}; // kamera langsung pindah
+const antar=async(x0,z0,x1,z1,bawa,d=2.5)=>{aktor.rotation.y=Math.atan2(x1-x0,z1-z0);await tween(d,k=>gerak(aktor,x0+(x1-x0)*k,z0+(z1-z0)*k,k<1?k*d:null,bawa))};
+function lihatKerja(lalu){
+  if(A)return;const asal=[room,me.position.x,me.position.z,yaw];
+  adegan(async()=>{
+    aktor.visible=true; // bos ikut menyaksikan
+    // 1. gudang kantor
+    pindah("pusat",PS,4);sorot([PS+6,7,7],[PS,1.5,-1]);ket("Karyawan gudang menata barang ke rak");
+    await antar(PS+1,3,PS-6,-5.4,true);await antar(PS-6,-5.4,PS+1,3,false,1.8);
+    // 2. memberi makan ternak
+    for(const[k,z]of[["ayam",51.5],["ikan",62.5],["kambing",73.5],["sapi",85]]){
+      if(!ternak()[k].length)continue;
+      pindah("kota",-61,z+2.5);me.rotation.y=-Math.PI/2;sorot([-57,8,z+9],[-69,1,z]);ket(`Karyawan memberi makan ${HEWAN[k].nm.toLowerCase()}`);
+      await antar(-61,z,-68,z,true,1.8);
+      const butir=Array.from({length:8},()=>bola(.13,0xd9c07a,-68,1.8,z));aktor.bawa.visible=false;
+      await tween(1.2,q=>{butir.forEach((m,i)=>m.position.set(-68-q*(1.5+i*.3),1.8*(1-q*q)+.2,z+(i-3.5)*.35*q));aktor.limbs[3].rotation.x=-1.8+Math.sin(q*19)*.6});
+    }
+    // 3. ikan diantar ke dapur rumah
+    if((dataPusat().lauk||0)>0){
+      pindah("rumah",HC,1);tas.visible=false;sorot([HC+2.2,5.5,1.8],[HC+3.5,1.4,-2.5]);ket("Karyawan mengantar ikan ke rumah");
+      aktor.bawa.material=mat(0x8fd8ff);await antar(HC,4,HC+3,-2.2,true,3);
+      hidangan(HC+4.4,-3,0xc9a06a);aktor.bawa.visible=false;await tunggu(1.2);aktor.bawa.material=mat(0xc9a06a);
+    }
+  },()=>{aktor.visible=false;go(...[asal[0],asal[1],asal[2],asal[3]]);lalu&&lalu()});
+}
+// karyawan yang tampak bekerja sehari-hari selama kantor punya dana
+const kuli=[pekerja(0xd35400,0xb98a4a),pekerja(0x6b7f3a,0xd9c07a),pekerja(0x2d6cdf,0xc9a06a)];
+let tKerja=0;
+const _lifePusat=life;
+life=function(dt){
+  _lifePusat(dt);tKerja+=dt;
+  const P=S.pusat,aktif=!!P&&(P.dana>=GAJI_PUSAT||P.gajiHari==kunciHari()),lama=!A;
+  bIkan.style.display=room=="rumah"&&lama&&!busy&&P&&P.lauk>0?"":"none";
+  if(bIkan.style.display=="")bIkan.textContent=`Makan ikan (${P.lauk})`;
+  // bolak-balik: berangkat membawa barang, kembali dengan tangan kosong
+  const jalur=[[PS-7,2,PS+7,2],[-64,49,-64,86],gPusat?[gPusat.tx-7,gPusat.tz,gPusat.tx+7,gPusat.tz]:null];
+  kuli.forEach((g,i)=>{const r=jalur[i];g.visible=aktif&&lama&&!!r;if(!g.visible)return;
+    const L=Math.hypot(r[2]-r[0],r[3]-r[1]),s=(tKerja*2.5)%(L*2),pergi=s<L,k=(pergi?s:L*2-s)/L;
+    g.rotation.y=Math.atan2((r[2]-r[0])*(pergi?1:-1),(r[3]-r[1])*(pergi?1:-1));
+    gerak(g,r[0]+(r[2]-r[0])*k,r[1]+(r[3]-r[1])*k,tKerja,pergi)});
+};
 atur();home();requestAnimationFrame(loop);
 </script><script>
 if("serviceWorker"in navigator&&location.protocol!="file:"){
