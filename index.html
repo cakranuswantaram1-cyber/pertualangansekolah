@@ -4985,7 +4985,7 @@ async function gabung(n,k){
     guru=false;
     if(document.body.classList.contains("menu"))el("go").click();
     tutup();buka.style.display="block";dengar();
-    setInterval(()=>saya.update({rm:room,x:+me.position.x.toFixed(1),y:+me.position.y.toFixed(1),z:+me.position.z.toFixed(1),r:+me.rotation.y.toFixed(2)}),250);
+    setInterval(()=>saya.update({c:siswi(),rm:room,x:+me.position.x.toFixed(1),y:+me.position.y.toFixed(1),z:+me.position.z.toFixed(1),r:+me.rotation.y.toFixed(2)}),250);
   }catch(e){gagal(e)}
 }
 
@@ -4993,7 +4993,7 @@ function dengar(){
   dengarChat();
   ref.child("p").on("value",s=>{pemain=s.val()||{};gambarTeman();if(layar=="papan")papan()});
   ref.child("soal").on("value",s=>{
-    const v=s.val();if(!v||guru||(soal&&soal.id==v.id))return;
+    const v=s.val();if(v&&v.shalat)return mulaiShalat(v);if(!v||guru||(soal&&soal.id==v.id))return;
     soal=v;if(v.id!=qid){no=0;skor=0;qid=v.id;ref.child("p/"+uid).update({skor,no,qid})}tanya();
   });
 }
@@ -5001,12 +5001,12 @@ function gambarTeman(){
   for(const id in teman)if(!pemain[id]||pemain[id].on===false){sc.remove(teman[id]);delete teman[id]}
   for(const id in pemain){
     const p=pemain[id];if(id==uid||p.x===undefined||p.on===false)continue;
-    if(!teman[id]){teman[id]=human(0xffffff,0x1f7a3d,p.n,0,true);teman[id].position.set(p.x,p.y,p.z)}
+    if(!teman[id]){teman[id]=human(0xffffff,0x1f7a3d,p.n,p.c?0xffffff:0,!p.c);teman[id].position.set(p.x,p.y,p.z)}
     teman[id].tuju=p;
   }
 }
 (function gerak(){
-  for(const id in teman){const o=teman[id],p=o.tuju;if(!p)continue;
+  for(const id in teman){const o=teman[id],p=o.tuju;if(!p||ibadah)continue;
     const jauh=Math.hypot(p.x-o.position.x,p.z-o.position.z),a=jauh>.15?Math.sin(performance.now()/90)*.6:0;
     if(jauh>20)o.position.set(p.x,p.y,p.z);else o.position.lerp({x:p.x,y:p.y,z:p.z},.15);
     o.rotation.y=p.r;o.limbs.forEach((l,i)=>l.rotation.x=i==0||i==3?a:-a)}
@@ -5033,12 +5033,82 @@ function tanya(){
 }
 function papan(){
   layar="papan";
-  const urut=Object.values(pemain).sort((a,b)=>b.skor-a.skor);
+  const urut=Object.values(pemain).filter(p=>!p.g).sort((a,b)=>b.skor-a.skor);
   tampil(buat("h2",guru?"KODE RUANG: "+kode:"Peringkat"),buat("p",urut.length+" siswa"),
     ...urut.map((p,i)=>buat("h3",`${["🥇","🥈","🥉"][i]||i+1+"."} ${p.n} — ${p.skor||0} (soal ${p.no||0})${p.on===false?" · terputus":""}`)),
-    guru?buat("button","▶ Mulai kuis 10 soal",mulaiKuis):"",guru?buat("button","📱 Pesan siswa",bukaHP):"",guru?buat("button",bebas?"Ketik bebas: HIDUP":"Ketik bebas: MATI",()=>ref.child("bebas").set(!bebas)):buat("button","Kembali main",tutup));
+    guru?buat("button","▶ Mulai kuis 10 soal",mulaiKuis):"",guru?buat("button",ikut?"Kembali main":"🎮 Ikut main",ikutMain):"",guru?buat("button","👀 Lihat siswa",lihat):"",guru?buat("button","🕌 Shalat berjamaah",pilihShalat):"",guru?buat("button","📱 Pesan siswa",bukaHP):"",guru?buat("button",bebas?"Ketik bebas: HIDUP":"Ketik bebas: MATI",()=>ref.child("bebas").set(!bebas)):buat("button","Kembali main",tutup));
 }
 buka.onclick=papan;
+
+/* ====== SHALAT BERJAMAAH BERSAMA ====== */
+var ibadah=false,shalatId=0;
+function pilihShalat(){
+  layar="pilih";
+  tampil(buat("h2","Shalat apa?"),...[["Subuh",2],["Dzuhur",4],["Ashar",4],["Magrib",3],["Isya",4]].map(([nm,n])=>buat("button",`${nm} (${n} rakaat)`,()=>{
+    ikutMain();ref.child("soal").set({id:Date.now(),shalat:nm,n,imam:siswi()?"":uid});
+  })),buat("button","Batal",papan));
+}
+function mulaiShalat(v,coba=0){
+  if(!coba){if(v.id==shalatId||Math.abs(Date.now()-v.id)>120000)return;shalatId=v.id}
+  if(document.body.classList.contains("menu")||A){if(coba<15)setTimeout(()=>mulaiShalat(v,coba+1),2000);return}
+  tutup();hp.style.display="none";
+  const imam=v.imam==uid,asal=[room,me.position.x,me.position.z],npcImam=jamaah[0].o,awal=jamaah.length;
+  let lk=0,pr=0;
+  ibadah=true;
+  for(const id of Object.keys(teman).sort()){
+    const o=teman[id],p=pemain[id];if(!p)continue;
+    let x,y=0,z;
+    if(id==v.imam){x=0;z=-10.5}
+    else if(p.c){x=(pr%6<3?-12:12)+[-1.9,0,1.9][pr%3];y=4.75;z=7+(pr/6|0)*2.5;pr++}
+    else{x=-8.4+(lk%8)*2.4;z=7.8+(lk/8|0)*2.6;lk++}
+    o.position.set(MC+x,y,z);o.rotation.y=Math.PI;o.limbs.forEach(l=>l.rotation.x=0);
+    jamaah.push({o,y,u:o.u||(o.u=sendi(o))});
+  }
+  if(v.imam)npcImam.visible=false;
+  adegan(async()=>{
+    if(!imam)return jamaahShalat(v.shalat,v.n);
+    pindah("masjid",MC,11);me.position.set(MC,0,-10.5);kamMasjid();
+    ket(`Menjadi imam shalat ${v.shalat}`);await tunggu(4);
+    A.grup=jamaah;await gerakShalat(v.shalat,v.n);await pose({},.4);A.grup=null;
+  },()=>{
+    jamaah.splice(awal);npcImam.visible=true;ibadah=false;go(...[asal[0],asal[1],asal[2]]);close();
+  });
+}
+
+/* ====== GURU IKUT MAIN ====== */
+let ikut=false;
+function ikutMain(){
+  if(!ikut){
+    ikut=true;
+    const saya=ref.child("p/"+uid);
+    db.ref(".info/connected").on("value",async c=>{if(!c.val())return;await saya.onDisconnect().update({on:false});saya.update({n:"Guru",g:true,on:true})});
+    setInterval(()=>saya.update({c:siswi(),rm:room,x:+me.position.x.toFixed(1),y:+me.position.y.toFixed(1),z:+me.position.z.toFixed(1),r:+me.rotation.y.toFixed(2)}),250);
+  }
+  if(document.body.classList.contains("menu"))el("go").click();
+  tutup();buka.style.display="block";tHP.style.display="block";
+}
+
+/* ====== GURU: LIHAT SISWA BERMAIN ====== */
+const kamera_=new THREE.PerspectiveCamera(60,1,.5,400),bilah=buat("div"),info=buat("b");
+let pilihan=0,menonton=false;
+bilah.style.cssText="position:fixed;z-index:65;left:50%;bottom:12px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:#0c141ee6;padding:8px 12px;border-radius:14px;white-space:nowrap";
+bilah.append(buat("button","◀",()=>pilihan--),info,buat("button","▶",()=>pilihan++),buat("button","📱",()=>bukaHP()),buat("button","Kembali",()=>{menonton=false;bilah.style.display="none";el("start").style.visibility="";papan()}));
+document.body.append(bilah);
+function lihat(){
+  menonton=true;layar="lihat";box_.style.display="none";el("start").style.visibility="hidden";bilah.style.display="flex";tonton_();
+}
+function tonton_(){
+  if(!menonton)return;
+  const ada=Object.keys(teman).filter(i=>pemain[i]);
+  if(ada.length){
+    const i=ada[((pilihan%ada.length)+ada.length)%ada.length],p=pemain[i],o=teman[i].position;
+    info.textContent=`${p.n} · ${p.rm=="kota"?"di luar":R[p.rm]?.nm||p.rm}`;
+    kamera_.aspect=innerWidth/innerHeight;kamera_.updateProjectionMatrix();
+    kamera_.position.set(o.x,o.y+9,o.z+11);kamera_.lookAt(o.x,o.y+2,o.z);
+    ren.render(sc,kamera_);
+  }else info.textContent="Belum ada siswa online";
+  requestAnimationFrame(tonton_);
+}
 
 /* ====== HP: PESAN ANTAR PEMAIN ====== */
 let pesan=[],bebas=true,ke="",tujuan="",baru=0,terakhir=0,siap=false,notifT;
@@ -5132,5 +5202,65 @@ function ambilSoal(kunci,semua,n){
   c[kunci]=pakai.concat(hasil);try{localStorage.setItem("sekolah3dsoal",JSON.stringify(c))}catch(e){}
   return hasil;
 }
+</script>
+<script>
+(()=>{
+const K="mabar3d",L=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})();
+L.id=L.id||Math.random().toString(36).slice(2,8);
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}};
+let st={},on=false,ready=false,tick=0,seen={p:0,c:0,b:0,t:0},remind=0;
+const guru=()=>L.role=="guru",now=()=>Date.now();
+const api=(p,m,b)=>fetch(L.url.replace(/\/$/,"")+"/mabar/"+L.code+p+".json",{method:m||"GET",body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.json());
+const kasar=/\b(anjing|bodoh|goblok|tolol|babi|bangsat|sialan)\b/i;
+const h=(t,a,...k)=>{const e=document.createElement(t);Object.assign(e,a||{});k.forEach(x=>e.append(x));return e};
+const css=h("style",{textContent:"#mbBtn{position:fixed;left:8px;bottom:78px;z-index:9998;padding:9px 13px;border:0;border-radius:20px;background:#2f6b4f;color:#fff;font:bold 14px sans-serif}#mbP{position:fixed;left:8px;bottom:120px;z-index:9999;width:min(94vw,420px);max-height:72vh;overflow:auto;background:#fffdf6;color:#12233a;border-radius:14px;padding:12px;font:14px sans-serif;box-shadow:0 6px 24px #0006;display:none}#mbP input,#mbP select{width:100%;margin:3px 0;padding:7px;box-sizing:border-box}#mbP button{margin:3px 3px 3px 0;padding:6px 10px;border:0;border-radius:8px;background:#2f6b4f;color:#fff}#mbP .x{background:#b0442f}#mbP .r{border-top:1px solid #ddd;padding:5px 0}#mbT{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:10000;max-width:90vw;background:#12233a;color:#fff;padding:10px 14px;border-radius:12px;font:14px sans-serif;display:none;text-align:center}"});
+const btn=h("button",{id:"mbBtn",textContent:"👥 Mabar"}),P_=h("div",{id:"mbP"}),T_=h("div",{id:"mbT"});
+let tt=0;const toast=m=>{T_.textContent=m;T_.style.display="block";clearTimeout(tt);tt=setTimeout(()=>T_.style.display="none",6000)};
+const url=h("input",{placeholder:"URL Firebase Realtime Database",value:L.url||""}),code=h("input",{placeholder:"Kode ruang (mis. kelas5b)",value:L.code||""}),nm=h("input",{placeholder:"Nama kamu",value:L.name||""}),role=h("select");
+[["murid","Saya murid"],["guru","Saya guru (Pak Irfan)"]].forEach(([v,t])=>role.append(h("option",{value:v,textContent:t})));role.value=L.role||"murid";
+const info=h("div"),dyn=h("div"),box=h("div"),msg=h("input",{placeholder:"Tulis pesan…",maxLength:120}),quick=h("div"),setup=h("div");
+const gab=h("button",{textContent:"Gabung ruang"});
+setup.append(h("b",{textContent:"Mabar Petualangan Sekolah"}),url,code,nm,role,gab);
+const kirim=m=>{m=(m||"").trim();if(!m||!on)return;if(!guru()&&st.mute&&st.mute[L.id])return toast("Kamu sedang dibisukan guru.");if(kasar.test(m))return toast("Pesan tidak dikirim. Gunakan kata yang sopan.");api("/chat","POST",{id:L.id,n:L.name,m,ts:now(),to:!guru()&&st.mode=="belajar"?"guru":""}).catch(()=>toast("Pesan gagal terkirim."))};
+const kirimBtn=h("button",{textContent:"Kirim",onclick:()=>{kirim(msg.value);msg.value=""}});
+["Assalamualaikum, Pak","Terima kasih, Pak","Boleh tanya, Pak?","Ayo main bola"].forEach(t=>quick.append(h("button",{textContent:t,onclick:()=>kirim(t)})));
+P_.append(setup,info,dyn,box,quick,msg,kirimBtn);
+const online=p=>now()-p.t<2e4;
+const act=(l,f,c)=>h("button",{textContent:l,className:c||"",onclick:f});
+function draw(){
+ info.textContent=on?(guru()?"Guru: ":"Murid: ")+L.name+" · Ruang "+L.code+" · Mode "+(st.mode=="belajar"?"belajar (chat murid ke guru saja)":"bebas"):"";
+ dyn.textContent="";if(!on)return;
+ const ps=Object.entries(st.p||{}),pk=st.piket;
+ dyn.append(h("div",{className:"r",textContent:"Piket: "+(pk?pk.n:"belum ada")+" · Murid online: "+ps.filter(([,p])=>online(p)).length}));
+ if(guru()){
+  const c=st.call;if(c&&!c.ok)dyn.append(h("div",{className:"r",textContent:c.n+" memanggil Bapak. "}),act("Terima & menuju kelas",()=>api("/call","PATCH",{ok:true,ts:now()})));
+  dyn.append(act("Mulai Pelajaran (piket berikut)",mulai),act("Waktu Bersama",()=>api("/bersama","PUT",{on:true,ts:now(),menit:S.menit})),act("Akhiri Waktu Bersama",()=>api("/bersama","PUT",{on:false,ts:now()}),"x"),act(st.mode=="belajar"?"Mode bebas":"Mode belajar",()=>api("/mode","PUT",st.mode=="belajar"?"bebas":"belajar")),act("Hapus chat",()=>api("/chat","DELETE"),"x"));
+  ps.forEach(([id,p])=>{const r=h("div",{className:"r"});r.append(h("b",{textContent:p.n+(online(p)?" 🟢":" ⚪ offline")}),h("div",{textContent:(p.lok||"-")+" · "+(p.jam||"-")+" · "+(p.act||"")}),act("Temui",()=>api("/temui","PUT",{id,ts:now()})),act(st.mute&&st.mute[id]?"Buka bisu":"Bisukan",()=>api("/mute/"+id,"PUT",!(st.mute&&st.mute[id])),"x"));dyn.append(r)});
+ }
+ box.textContent="";const cs=Object.values(st.chat||{}).filter(m=>guru()||m.to!="guru"||m.id==L.id).sort((a,b)=>a.ts-b.ts).slice(-30);
+ cs.forEach(m=>box.append(h("div",{textContent:m.n+(m.to=="guru"?" (ke guru)":"")+": "+m.m})));box.scrollTop=box.scrollHeight;
+}
+function mulai(){const ids=Object.entries(st.p||{}).filter(([,p])=>online(p)).map(([id,p])=>[id,p.n]).sort();if(!ids.length)return toast("Belum ada murid online.");const r=(st.rot||0)+1,[id,n]=ids[r%ids.length];Promise.all([api("/rot","PUT",r),api("/call","DELETE"),api("/mode","PUT","belajar"),api("/piket","PUT",{id,n,ts:now()})]).catch(()=>toast("Gagal memulai."))}
+function pub(){if(guru())return;let lok="",a="";try{lok=room=="kota"?"Di luar gedung":(R[room]&&R[room].nm)||room}catch(e){}try{a=$("goal").textContent}catch(e){}api("/p/"+L.id,"PUT",{n:L.name,jam:jam(S.menit),lok,act:a,t:now()}).catch(()=>{})}
+async function poll(){
+ try{st=(await api(""))||{}}catch(e){return toast("Koneksi putus, mencoba lagi…")}
+ const q=ready?toast:()=>{},p=st.piket,c=st.call,b=st.bersama,tm=st.temui;
+ if(p&&p.ts>seen.p){seen.p=p.ts;q(p.id==L.id?"Giliranmu! Jemput Pak Irfan di Ruang Guru, lalu tekan Bicara.":"Piket jam ini: "+p.n+". "+p.n+" menjemput Pak Irfan.")}
+ if(c&&c.ok&&c.ts>seen.c){seen.c=c.ts;q(c.n+" sudah memanggil Pak Irfan. Pak Irfan menuju kelas.");if(ready&&c.id==L.id&&!guru()){try{S.jemput=true;menyusul=P[blok().k][1];save();hud()}catch(e){}}}
+ if(b&&b.ts>seen.b){seen.b=b.ts;if(b.on){q("Waktu Bersama dimulai! Kumpul di lapangan bersama Pak Irfan.");if(ready&&!guru())try{S.menit=b.menit;save();hud()}catch(e){}}else q("Waktu Bersama selesai.")}
+ if(tm&&tm.ts>seen.t){seen.t=tm.ts;if(tm.id==L.id)q("Pak Irfan ingin bertemu denganmu. Ayo ke lapangan!")}
+ if(ready&&!guru()&&p&&!(c&&c.ok)&&now()-p.ts>3e5&&remind!=p.ts){remind=p.ts;toast("Piket "+p.n+" belum memanggil guru. Ayo ingatkan temannya!")}
+ ready=true;draw();if(++tick%3==0)pub();
+}
+gab.onclick=()=>{L.url=url.value.trim();L.code=code.value.trim().replace(/[^\w-]/g,"");L.name=nm.value.trim().slice(0,20);L.role=role.value;if(!/^https:\/\/.+/.test(L.url)||!L.code||!L.name)return toast("Isi URL (https), kode ruang, dan nama.");sv();on=true;ready=false;setup.style.display="none";quick.style.display=guru()?"none":"";poll();pub();setInterval(poll,2000)};
+const orig=window.jemput;
+window.jemput=function(){if(!on||guru())return orig.apply(this,arguments);const p=st.piket,ok=[["Baik",close]];
+ if(!p)return say("Mabar","Guru belum membuka giliran piket. Tunggu pesan dari Pak Irfan.",ok);
+ if(p.id!=L.id)return say("Mabar","Piket jam ini adalah "+p.n+". Hanya piket yang boleh memanggil guru.",ok);
+ api("/call","PUT",{id:L.id,n:L.name,ts:now(),ok:false}).catch(()=>{});say("Mabar","Permintaan terkirim. Tunggu Pak Irfan menerima, lalu menuju kelas.",ok)};
+btn.onclick=()=>P_.style.display=P_.style.display=="block"?"none":"block";
+msg.onkeydown=e=>{if(e.key=="Enter"){kirim(msg.value);msg.value=""}};
+document.body.append(css,btn,P_,T_);
+})();
 </script>
 </body></html>
