@@ -979,7 +979,7 @@ function ajar(){
   if(S.menit<b.mulai)S.menit=b.mulai;
   if(b.k=="up")return say(GURU[g],"Upacara bendera dimulai. Siap, gerak! Hormat kepada Sang Merah Putih.",[["Ikut berbaris",()=>adegan(upacara,()=>beres(100))]]);
   if(b.k=="pjok"){gol=true;return say(GURU[g],"Hari ini praktik sepak bola. Dorong bola sampai masuk gawang!")}
-  const dua=[...soal].sort(()=>Math.random()-.5).slice(0,2);let benar=0;
+  const dua=ambilSoal(b.k,soal,2);let benar=0;
   const tanya=i=>{if(i>1)return adegan(belajar,()=>beres(70+benar*15));
     const[q,a,...w]=dua[i].split("|");
     say(`${GURU[g]} (${nm})`,q,[a,...w].sort(()=>Math.random()-.5).map(x=>[x,()=>{if(x==a)benar++;adegan(()=>reaksi(x==a),()=>say(GURU[g],x==a?"Tepat sekali!":"Belum tepat. Jawabannya: "+a+".",[["Lanjut",()=>tanya(i+1)]]))}]))};
@@ -4911,5 +4911,226 @@ let mintaPasang=null;const tombolPasang=document.getElementById("pasang");
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();mintaPasang=e;tombolPasang.style.display=""});
 tombolPasang.onclick=async()=>{if(!mintaPasang)return;mintaPasang.prompt();await mintaPasang.userChoice;mintaPasang=null;tombolPasang.style.display="none"};
 addEventListener("appinstalled",()=>tombolPasang.style.display="none");
+</script>
+<style>
+#mb{position:fixed;inset:0;z-index:70;display:none;overflow:auto;background:#0c141ef5;padding:20px;text-align:center;touch-action:pan-y}
+#mb input{display:block;margin:8px auto;padding:10px;width:min(280px,90%);border-radius:10px;border:2px solid #fff8;font:700 18px sans-serif;text-align:center;user-select:text;-webkit-user-select:text}
+#mb button{margin:5px}
+#mbhp{position:fixed;z-index:75;display:none;flex-direction:column;gap:6px;top:2vh;bottom:2vh;right:8px;width:min(340px,94vw);padding:10px;overflow:auto;background:#14202e;border:3px solid #fff8;border-radius:22px;touch-action:pan-y}
+#mbhp>*{flex:none}#mbriw{height:34vh;overflow:auto;background:#0006;border-radius:8px;padding:0 8px;touch-action:pan-y}
+#mbhp input,#mbhp select{padding:9px;border-radius:8px;font-size:16px;user-select:text;-webkit-user-select:text}
+#mbhp div button{margin:2px;font-size:14px;padding:6px 9px}
+#mbtHP{position:fixed;z-index:3;right:12px;top:30%;display:none}
+#mbnotif{position:fixed;z-index:76;display:none;left:50%;top:22%;transform:translateX(-50%);background:#14202ef2;padding:8px 14px;border-radius:12px;max-width:80vw}
+#mbpanah{position:fixed;z-index:3;display:none;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 4px #000}
+#mbpanah b{display:block;font-size:34px;color:#ffb627}
+#mbbuka{position:fixed;z-index:3;right:12px;top:45%;display:none}
+</style>
+<div id="mb"></div><button id="mbbuka">🏆 Mabar</button>
+<script>
+/* ====== MABAR (Firebase) ====== */
+const FB_CONFIG={
+  apiKey:"AIzaSyALco3Kaex1ceFQ1xrNycGHS2pzIXGv1yA",
+  authDomain:"pertualangansekolah.firebaseapp.com",
+  databaseURL:"https://pertualangansekolah-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"pertualangansekolah",
+  appId:"1:794471716850:web:49335a6fb7f61ddd7f7d6b"
+};
+(()=>{
+const el=id=>document.getElementById(id),box_=el("mb"),buka=el("mbbuka");
+let db,uid,ref,kode,guru=false,nama="",pemain={},soal=null,no=0,skor=0,mulaiT=0,qid=0,layar="awal",teman={};
+const buat=(tag,teks,f)=>{const e=document.createElement(tag);if(teks)e.textContent=teks;if(f)e.onclick=f;return e};
+const tampil=(...a)=>{box_.replaceChildren(...a);box_.style.display="block"};
+const tutup=()=>{box_.style.display="none";layar="main"};
+box_.addEventListener("keydown",e=>e.stopPropagation());
+
+const muat=src=>new Promise((ok,no_)=>{const s=buat("script");s.src=src;s.onload=ok;s.onerror=no_;document.head.append(s)});
+async function sambung(){
+  if(db)return;
+  for(const m of["app","auth","database"])await muat(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`);
+  if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+  await firebase.auth().setPersistence("local");
+  uid=(await firebase.auth().signInAnonymously()).user.uid;
+  db=firebase.database();
+}
+
+function menu(pesan=""){
+  layar="awal";
+  const n=buat("input"),k=buat("input");n.placeholder="Nama kamu";n.maxLength=14;n.value=nama;
+  try{const a=JSON.parse(localStorage.getItem("sekolah3dmabar"));if(a){n.value=a.n;k.value=a.k}}catch(e){}
+  k.placeholder="Kode ruang (4 angka)";k.inputMode="numeric";k.maxLength=4;
+  tampil(buat("h2","Mabar Satu Kelas"),buat("p",pesan),n,k,
+    buat("button","Gabung (Siswa)",()=>gabung(n.value.trim(),k.value.trim())),
+    buat("button","Buat Ruang (Guru)",buatRuang),
+    buat("button","Tutup",tutup));
+}
+const gagal=e=>{console.error(e);menu("Gagal tersambung. Cek internet, konfigurasi, dan rules Firebase.")};
+
+async function buatRuang(){
+  try{
+    await sambung();kode=String(1000+Math.random()*9000|0);ref=db.ref("mabar/"+kode);
+    await ref.child("host").set(uid);guru=true;dengar();papan();
+  }catch(e){gagal(e)}
+}
+async function gabung(n,k){
+  if(!n||!/^\d{4}$/.test(k))return menu("Isi nama dan 4 angka kode ruang.");
+  try{
+    nama=n;await sambung();kode=k;ref=db.ref("mabar/"+kode);
+    if(!(await ref.child("host").get()).exists())return menu("Ruang "+k+" tidak ditemukan.");
+    const saya=ref.child("p/"+uid);
+    const lama=(await saya.get()).val();
+    if(lama&&lama.n==nama){skor=lama.skor||0;no=lama.no||0;qid=lama.qid||0}else{skor=0;no=0;qid=0;await saya.remove()}
+    try{localStorage.setItem("sekolah3dmabar",JSON.stringify({n:nama,k:kode}))}catch(e){}
+    db.ref(".info/connected").on("value",async c=>{if(!c.val())return;await saya.onDisconnect().update({on:false});saya.update({n:nama,skor,no,qid,on:true})});
+    guru=false;
+    if(document.body.classList.contains("menu"))el("go").click();
+    tutup();buka.style.display="block";dengar();
+    setInterval(()=>saya.update({rm:room,x:+me.position.x.toFixed(1),y:+me.position.y.toFixed(1),z:+me.position.z.toFixed(1),r:+me.rotation.y.toFixed(2)}),250);
+  }catch(e){gagal(e)}
+}
+
+function dengar(){
+  dengarChat();
+  ref.child("p").on("value",s=>{pemain=s.val()||{};gambarTeman();if(layar=="papan")papan()});
+  ref.child("soal").on("value",s=>{
+    const v=s.val();if(!v||guru||(soal&&soal.id==v.id))return;
+    soal=v;if(v.id!=qid){no=0;skor=0;qid=v.id;ref.child("p/"+uid).update({skor,no,qid})}tanya();
+  });
+}
+function gambarTeman(){
+  for(const id in teman)if(!pemain[id]||pemain[id].on===false){sc.remove(teman[id]);delete teman[id]}
+  for(const id in pemain){
+    const p=pemain[id];if(id==uid||p.x===undefined||p.on===false)continue;
+    if(!teman[id]){teman[id]=human(0xffffff,0x1f7a3d,p.n,0,true);teman[id].position.set(p.x,p.y,p.z)}
+    teman[id].tuju=p;
+  }
+}
+(function gerak(){
+  for(const id in teman){const o=teman[id],p=o.tuju;if(!p)continue;
+    const jauh=Math.hypot(p.x-o.position.x,p.z-o.position.z),a=jauh>.15?Math.sin(performance.now()/90)*.6:0;
+    if(jauh>20)o.position.set(p.x,p.y,p.z);else o.position.lerp({x:p.x,y:p.y,z:p.z},.15);
+    o.rotation.y=p.r;o.limbs.forEach((l,i)=>l.rotation.x=i==0||i==3?a:-a)}
+  requestAnimationFrame(gerak);
+})();
+
+/* soal diambil dari bank pelajaran game: "tanya|benar|salah|salah" */
+const acak=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function mulaiKuis(){
+  const bank=Object.values(P).flatMap(p=>p.slice(2));
+  ref.child("soal").set({id:Date.now(),q:ambilSoal("mabar",bank,10)});
+}
+function tanya(){
+  layar="kuis";
+  if(no>=soal.q.length)return papan();
+  const[q,benar,...salah]=soal.q[no].split("|");mulaiT=Date.now();
+  tampil(buat("h3",`Soal ${no+1}/${soal.q.length} · Skor ${skor}`),buat("h2",q),
+    ...acak([benar,...salah]).map(j=>buat("button",j,()=>{
+      const ok=j==benar,nilai=ok?100+Math.max(0,50-((Date.now()-mulaiT)/300|0)):0;
+      skor+=nilai;no++;ref.child("p/"+uid).update({skor,no});
+      tampil(buat("h2",ok?`Betul! +${nilai}`:"Belum tepat. Jawabannya: "+benar));
+      const id=soal.id;setTimeout(()=>{if(soal.id==id)tanya()},1300);
+    })));
+}
+function papan(){
+  layar="papan";
+  const urut=Object.values(pemain).sort((a,b)=>b.skor-a.skor);
+  tampil(buat("h2",guru?"KODE RUANG: "+kode:"Peringkat"),buat("p",urut.length+" siswa"),
+    ...urut.map((p,i)=>buat("h3",`${["🥇","🥈","🥉"][i]||i+1+"."} ${p.n} — ${p.skor||0} (soal ${p.no||0})${p.on===false?" · terputus":""}`)),
+    guru?buat("button","▶ Mulai kuis 10 soal",mulaiKuis):"",guru?buat("button","📱 Pesan siswa",bukaHP):"",guru?buat("button",bebas?"Ketik bebas: HIDUP":"Ketik bebas: MATI",()=>ref.child("bebas").set(!bebas)):buat("button","Kembali main",tutup));
+}
+buka.onclick=papan;
+
+/* ====== HP: PESAN ANTAR PEMAIN ====== */
+let pesan=[],bebas=true,ke="",tujuan="",baru=0,terakhir=0,siap=false,notifT;
+const hp=buat("div"),tHP=buat("button","📱",()=>bukaHP()),notif=buat("div"),panah=buat("div");
+hp.id="mbhp";tHP.id="mbtHP";notif.id="mbnotif";panah.id="mbpanah";
+document.body.append(hp,tHP,notif,panah);
+hp.addEventListener("keydown",e=>e.stopPropagation());
+const KASAR="anjing anjir anjay bangsat goblok tolol bodoh bego babi kontol memek ngentot asu kampret tai jancok jancuk".split(" ");
+const rapat=w=>w.toLowerCase().replace(/(.)\1+/g,"$1");
+const saring=t=>t.replace(/[a-z]+/gi,w=>KASAR.some(k=>rapat(k)==rapat(w))?"***":w);
+function kirim(t,ketik){
+  const terkunci=layar=="kuis"&&soal&&no<soal.q.length;
+  if(terkunci||!t.trim()||Date.now()-terakhir<2000||(ketik&&!bebas&&!guru))return false;
+  terakhir=Date.now();
+  ref.child("chat").push({u:uid,n:guru?"Guru":nama,ke,t:saring(t.trim()).slice(0,100),b:!!ketik&&!guru,ts:firebase.database.ServerValue.TIMESTAMP}).catch(console.error);
+  return true;
+}
+function baris_(m){
+  const kepada=m.ke?(pemain[m.ke]?.n||(m.ke==uid?"kamu":"teman")):"semua";
+  const d=buat("p",`${m.n} → ${kepada}: ${m.t}`);
+  if(!guru&&m.u!=uid&&pemain[m.u])d.append(buat("button","📍 Susul",()=>{tujuan=m.u;ke=m.u;kirim("Oke, aku ke sana 👍");hp.style.display="none"}));
+  return d;
+}
+function isiRiwayat(){
+  const r=el("mbriw");if(!r)return;
+  r.replaceChildren(...pesan.filter(m=>guru||!m.ke||m.ke==uid||m.u==uid).map(baris_));r.scrollTop=r.scrollHeight;
+}
+function bukaHP(){
+  baru=0;tHP.textContent="📱";
+  const pilih=buat("select"),riw=buat("div"),pil=buat("div"),input=buat("input");riw.id="mbriw";
+  pilih.append(new Option("Semua teman",""),...Object.entries(pemain).filter(([i])=>i!=uid).map(([i,p])=>new Option(p.n,i)));
+  pilih.value=ke;if(pilih.selectedIndex<0){pilih.value="";ke=""}pilih.onchange=()=>ke=pilih.value;
+  ["Ayo main bola ⚽","Ayo jajan di kantin 🍜","Ayo shalat di masjid 🕌","Ketemu di perpustakaan 📚","Ketemu di lapangan","Ketemu di pasar","Kamu di mana?","Oke 👍","Tunggu sebentar","Maaf, belum bisa 🙏"].forEach(t=>pil.append(buat("button",t,()=>kirim(t))));
+  input.placeholder=bebas||guru?"Ketik pesan sopan…":"Ketik bebas dimatikan guru";input.maxLength=100;input.disabled=!bebas&&!guru;
+  const k=()=>{if(kirim(input.value,true))input.value=""};input.onkeydown=e=>{if(e.key=="Enter")k()};
+  hp.replaceChildren(buat("button","✕ Tutup",()=>hp.style.display="none"),buat("button","Hapus tanda arah",()=>tujuan=""),pilih,riw,pil,input,buat("button","Kirim",k));
+  hp.style.display="flex";isiRiwayat();
+}
+function dengarChat(){
+  tHP.style.display=guru?"none":"block";
+  const c=ref.child("chat").limitToLast(50);
+  c.on("child_added",s=>{
+    const m=s.val();pesan.push(m);if(pesan.length>50)pesan.shift();isiRiwayat();
+    if(!siap||m.u==uid||(m.ke&&m.ke!=uid&&!guru))return;
+    if(hp.style.display!="flex")tHP.textContent="📱 "+ ++baru;
+    notif.textContent=`📱 ${m.n}: ${m.t}`;notif.style.display="block";clearTimeout(notifT);notifT=setTimeout(()=>notif.style.display="none",4000);
+  });
+  c.once("value").then(()=>siap=true);
+  ref.child("bebas").on("value",s=>{bebas=s.val()!==false;if(hp.style.display=="flex")bukaHP();if(layar=="papan")papan()});
+}
+(function arah(){
+  const p=pemain[tujuan];panah.style.display=p&&p.x!==undefined?"block":"none";
+  if(p&&p.x!==undefined){
+    const jarak=Math.hypot(p.x-me.position.x,p.z-me.position.z),dalam=p.rm!=room;
+    const v=me.position.clone().set(p.x,p.y,p.z).applyMatrix4(cam.matrixWorldInverse);
+    const i=buat("b",dalam?"🚪":"⬆");if(!dalam)i.style.transform=`rotate(${Math.atan2(v.x,-v.z)}rad)`;
+    panah.replaceChildren(i,buat("span",dalam?`${p.n} ada di ${p.rm=="kota"?"luar":R[p.rm]?.nm||p.rm}`:jarak<5?`Sudah ketemu ${p.n}!`:`${p.n} · ${Math.round(jarak)} m`));
+  }
+  requestAnimationFrame(arah);
+})();
+
+const tombol=buat("button","👥 Mabar Satu Kelas",()=>menu()),baris=buat("div");
+baris.className="dua";tombol.style.gridColumn="1/-1";baris.append(tombol);
+document.querySelector("#start .menu").append(baris);
+})();
+</script>
+<script>
+/* ====== TAMBAHAN BANK SOAL + GILIRAN SOAL ====== */
+const SOAL_BARU={
+"mtk": "9 × 6 = ?|54|56|45;72 ÷ 8 = ?|9|8|7;125 + 278 = ?|403|393|413;500 − 175 = ?|325|335|425;Luas persegi panjang 8 cm × 5 cm?|40 cm²|26 cm²|13 cm²;3/5 sama dengan berapa persen?|60%|35%|53%;FPB dari 12 dan 18?|6|3|36;KPK dari 4 dan 6?|12|24|2;1 jam 15 menit = … menit|75|65|115;2,5 kg = … gram|2.500|250|25.000;Jumlah sudut segitiga?|180°|90°|360°;15 × 4 − 10 = ?|50|40|60",
+"bi": "Persamaan kata “pandai”?|Pintar|Malas|Lambat;Lawan kata “tinggi”?|Rendah|Panjang|Besar;Kalimat tanya diakhiri tanda?|Tanya|Seru|Titik;Kata tanya untuk tempat?|Di mana|Kapan|Siapa;Kata tanya untuk waktu?|Kapan|Mengapa|Siapa;Kata tanya untuk alasan?|Mengapa|Di mana|Berapa;Tokoh baik dalam cerita disebut?|Protagonis|Antagonis|Narator;Pesan dalam cerita disebut?|Amanat|Alur|Latar;Tempat dan waktu cerita disebut?|Latar|Tema|Tokoh;Penulisan yang baku?|Apotek|Apotik|Apotex;Penulisan yang baku?|Nasihat|Nasehat|Nasihad;Huruf kapital dipakai pada?|Nama orang|Kata kerja|Kata sifat",
+"ipas": "Planet terdekat dari Matahari?|Merkurius|Venus|Mars;Air menjadi uap disebut?|Menguap|Membeku|Mengembun;Hewan pemakan tumbuhan?|Herbivora|Karnivora|Omnivora;Organ pemompa darah?|Jantung|Paru-paru|Lambung;Bagian tumbuhan penyerap air?|Akar|Daun|Bunga;Sumber energi terbesar di Bumi?|Matahari|Bulan|Angin;Katak muda disebut?|Berudu|Larva lalat|Nimfa;Magnet dapat menarik?|Besi|Kayu|Plastik;Ibu kota Provinsi Jawa Barat?|Bandung|Semarang|Serang;Alat penunjuk arah?|Kompas|Termometer|Barometer;Es mencair karena?|Panas|Dingin|Gelap;Indra untuk mendengar?|Telinga|Hidung|Lidah",
+"bc": "Arti kata “turu”?|Tidur|Duduk|Lari;Arti kata “banyu”?|Air|Api|Angin;Arti kata “sega”?|Nasi|Sayur|Garam;Arti kata “umah”?|Rumah|Sawah|Pasar;Arti kata “isun”?|Saya|Dia|Mereka;Arti kata “sira”?|Kamu|Saya|Kami;Arti kata “lunga”?|Pergi|Pulang|Datang;Arti kata “adus”?|Mandi|Cuci|Masak;Arti kata “gedang”?|Pisang|Pepaya|Mangga;Arti kata “iwak”?|Ikan|Ayam|Telur",
+"pp": "Lambang sila kedua?|Rantai|Bintang|Banteng;Lambang sila ketiga?|Pohon beringin|Padi dan kapas|Rantai;Lambang sila keempat?|Kepala banteng|Bintang|Pohon beringin;Lambang sila kelima?|Padi dan kapas|Kepala banteng|Rantai;Hari Kemerdekaan Indonesia?|17 Agustus|28 Oktober|10 November;Hari Sumpah Pemuda?|28 Oktober|1 Juni|20 Mei;Hari Lahir Pancasila?|1 Juni|17 Agustus|2 Mei;Lagu kebangsaan kita?|Indonesia Raya|Garuda Pancasila|Maju Tak Gentar;Menentukan keputusan bersama dengan?|Musyawarah|Paksaan|Bertengkar;Warna bendera Indonesia?|Merah putih|Putih merah|Merah kuning",
+"sbdp": "Merah dicampur kuning menjadi?|Jingga|Hijau|Ungu;Biru dicampur kuning menjadi?|Hijau|Jingga|Cokelat;Merah dicampur biru menjadi?|Ungu|Hijau|Jingga;Angklung berasal dari?|Jawa Barat|Papua|Bali;Angklung dimainkan dengan cara?|Digoyangkan|Ditiup|Digesek;Alat musik yang digesek?|Biola|Suling|Rebana;Alat musik yang dipukul?|Rebana|Terompet|Biola;Tari Topeng khas daerah?|Cirebon|Aceh|Ambon;Motif batik khas Cirebon?|Mega Mendung|Parang|Kawung;Gambar pemandangan termasuk karya?|Dua dimensi|Tiga dimensi|Suara",
+"en": "“Book” artinya?|Buku|Kursi|Pintu;“Chair” artinya?|Kursi|Meja|Jendela;Bahasa Inggris “meja”?|Table|Window|Bag;Bahasa Inggris “merah”?|Red|Blue|Green;“Mother” artinya?|Ibu|Ayah|Nenek;Bahasa Inggris “tujuh”?|Seven|Six|Nine;“Monday” artinya hari?|Senin|Minggu|Selasa;“Good morning” artinya?|Selamat pagi|Selamat malam|Sampai jumpa;“I am hungry” artinya?|Saya lapar|Saya haus|Saya lelah;“Fish” artinya?|Ikan|Burung|Kucing",
+"qh": "Jumlah surah dalam Al-Qur’an?|114|113|116;Jumlah juz dalam Al-Qur’an?|30|20|40;Jumlah ayat surah Al-Fatihah?|7|6|5;Jumlah ayat surah An-Nas?|6|5|4;Jumlah ayat surah Al-Falaq?|5|3|6;Jumlah ayat surah Al-Kautsar?|3|4|5;Surah terpanjang?|Al-Baqarah|Yasin|Al-Kahfi;Wahyu pertama ada di surah?|Al-‘Alaq|Al-Fatihah|Al-Muddassir;Malaikat penyampai wahyu?|Jibril|Mikail|Israfil;Ucapan dan perbuatan Nabi disebut?|Hadis|Ijmak|Qiyas",
+"ar": "Arti “qalamun”?|Pena|Buku|Tas;Arti “baitun”?|Rumah|Sekolah|Pasar;Arti “baabun”?|Pintu|Jendela|Dinding;Arti “kursiyyun”?|Kursi|Meja|Lemari;Arti “ustaadzun”?|Guru laki-laki|Murid|Dokter;Arti “tilmiidzun”?|Murid laki-laki|Guru|Kepala sekolah;Arti “waahidun”?|Satu|Dua|Tiga;Arti “khamsatun”?|Lima|Empat|Enam;Arti “abun”?|Ayah|Ibu|Kakek;Arti “ummun”?|Ibu|Bibi|Kakak",
+"ski": "Nabi Muhammad saw. lahir di kota?|Makkah|Madinah|Thaif;Nama ayah Nabi Muhammad saw.?|Abdullah|Abu Thalib|Abdul Muthalib;Nama ibu Nabi Muhammad saw.?|Aminah|Khadijah|Halimah;Ibu susuan Nabi Muhammad saw.?|Halimah|Aminah|Fatimah;Istri pertama Nabi Muhammad saw.?|Khadijah|Aisyah|Hafshah;Nabi hijrah dari Makkah ke?|Madinah|Thaif|Habasyah;Gelar Nabi karena jujur?|Al-Amin|Al-Faruq|As-Saifullah;Khalifah kedua?|Umar bin Khattab|Utsman bin Affan|Abu Bakar;Khalifah keempat?|Ali bin Abi Thalib|Utsman bin Affan|Umar bin Khattab;Gua tempat wahyu pertama?|Hira|Tsur|Kahfi",
+"fikih": "Jumlah rukun Islam?|5|6|4;Salat Subuh berapa rakaat?|2|3|4;Salat Magrib berapa rakaat?|3|2|4;Salat Isya berapa rakaat?|4|3|2;Bersuci dengan debu disebut?|Tayamum|Wudu|Istinja;Seruan tanda masuk waktu salat?|Azan|Khutbah|Talbiyah;Salat berjamaah dipimpin oleh?|Imam|Makmum|Muazin;Puasa wajib dilakukan pada bulan?|Ramadan|Syawal|Rajab;Zakat fitrah dibayar paling lambat?|Sebelum salat Id|Sesudah Zulhijah|Sesudah Muharam;Ibadah haji dilaksanakan di?|Makkah|Madinah|Palestina",
+"aa": "Jumlah rukun iman?|6|5|7;Arti Ar-Rahim?|Maha Penyayang|Maha Melihat|Maha Kuat;Arti As-Sami‘?|Maha Mendengar|Maha Melihat|Maha Esa;Arti Al-Basir?|Maha Melihat|Maha Mendengar|Maha Pemberi;Arti Al-‘Alim?|Maha Mengetahui|Maha Suci|Maha Adil;Ucapan saat memulai makan?|Basmalah|Hamdalah|Istigfar;Ucapan setelah mendapat nikmat?|Hamdalah|Istirja‘|Taawuz;Jujur dalam bahasa akhlak disebut?|Sidik|Kizib|Hasad;Sifat dapat dipercaya disebut?|Amanah|Khianat|Takabur;Sikap kepada orang tua?|Berbakti|Membantah|Mengabaikan"
+};
+for(const k in SOAL_BARU)if(P[k])P[k].push(...SOAL_BARU[k].split(";"));
+/* soal yang sudah keluar tidak diulang sampai stoknya habis */
+function ambilSoal(kunci,semua,n){
+  let c={};try{c=JSON.parse(localStorage.getItem("sekolah3dsoal"))||{}}catch(e){}
+  const acak_=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  let pakai=c[kunci]||[];
+  const hasil=acak_(semua.filter(q=>!pakai.includes(q))).slice(0,n);
+  if(hasil.length<n){pakai=[];hasil.push(...acak_(semua.filter(q=>!hasil.includes(q))).slice(0,n-hasil.length))}
+  c[kunci]=pakai.concat(hasil);try{localStorage.setItem("sekolah3dsoal",JSON.stringify(c))}catch(e){}
+  return hasil;
+}
 </script>
 </body></html>
